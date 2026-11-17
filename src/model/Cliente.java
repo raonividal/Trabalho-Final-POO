@@ -26,5 +26,18 @@ public class Cliente implements Serializable{
     public String getSenha(){return this.senha;}
     public String getTipoCliente(){return this.tipoCliente;}
 
+
+    public boolean autenticarClinente(String emailInformado, String senhaInformada){
+        return true;
+    }
+
+    public boolean validarIdade(int classificacaoFilme){
+        return true;
+    }
+
+    
+
+
+
     
 }
