@@ -8,5 +8,17 @@ public class Cliente {
         this.nome = nome;
         this.idade = idade;
     }
+
+    public String getNome(){
+        return this.nome;
+    }
+
+    public int getIdade(){
+        return this.idade;
+    }
+
+    public void setName(String nome){
+        this.nome = nome;
+    }
     
 }
