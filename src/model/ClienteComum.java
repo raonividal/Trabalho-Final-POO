@@ -7,6 +7,11 @@ public class ClienteComum extends Cliente {
         super(nome, idade, cpf, email, senha, "Comum");
     }
 
+    @Override 
+    public double taxaDesconto(){
+        return 0.0;
+    }
+
     
 
 }

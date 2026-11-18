@@ -2,13 +2,16 @@ package model;
 
 import java.io.Serializable;
 
-public class Cliente implements Serializable{
+import exception.ClassificacaoIndicativaException;
+
+public abstract class Cliente implements Serializable{
     private String nome;
     private int idade;
     private String cpf;
     private String email;
     private String senha;
     private String tipoCliente;
+   
 
     public Cliente(String nome, int idade,String cpf, String email, String senha, String tipoCliente){
         this.nome = nome;
@@ -24,20 +27,24 @@ public class Cliente implements Serializable{
     public String getCpf(){return this.cpf;}
     public String getEmail(){return this.email;}
     public String getSenha(){return this.senha;}
+    
     public String getTipoCliente(){return this.tipoCliente;}
 
+    public abstract double taxaDesconto();
 
-    public boolean autenticarClinente(String emailInformado, String senhaInformada){
-        return true;
+
+     // Confirma que o email e a senha informados pelo usuário estão corretos.
+    public boolean autenticarCliente(String emailInformado, String senhaInformada){
+        return this.email.equals(emailInformado) && this.senha.equals(senhaInformada);
+        
     }
 
-    public boolean validarIdade(int classificacaoFilme){
-        return true;
+    // Verifica se o cliente tem idade suficiente para assistir o filme.
+    public void validarIdade(int classificacaoFilme) throws ClassificacaoIndicativaException{
+        if(this.idade < classificacaoFilme){
+            throw new ClassificacaoIndicativaException("Cliente possui" + this.idade + " anos e o filme exige no minimo " 
+            + classificacaoFilme + " anos.");
+        }
     }
-
-    
-
-
-
     
 }

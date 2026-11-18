@@ -3,19 +3,55 @@ package service;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+
+import exception.EmailJaCadastradoException;
 import model.Cliente;
 
 public class GerenciadorClientes implements Serializable {
 
-    private List<Cliente> listaClientes = new ArrayList<>();
+    private List<Cliente> listaClientes;
+    private Cliente clienteLogado;
+
+    public GerenciadorClientes(){
+        this.listaClientes = new ArrayList<>();
+        this.clienteLogado = null;
+    }
+
+    public List<Cliente> getClientes(){ return this.listaClientes; }
+
+    public Cliente getClienteLogado(){ return this.clienteLogado; }
+    public void logout(){
+        this.clienteLogado = null;
+    }
+
+    public void setClientes(List<Cliente> clientes){
+        if(clientes != null){ 
+            this.listaClientes = clientes;
+        } else {
+            this.listaClientes = new ArrayList<>();
+        }
+    }
 
 
-public boolean cadastrarCliente(Cliente cliente){
-    return true;
-}
+    public void cadastrarCliente(Cliente cliente) throws EmailJaCadastradoException{
+        for(Cliente novoCLiente : listaClientes){
+            if(novoCLiente.getEmail().equalsIgnoreCase(cliente.getEmail())){
+                throw new EmailJaCadastradoException("O e-mail" + cliente.getEmail() + 
+                " ja esta cadastrado, faça login para continuar.");
+            }
+        }
+        this.listaClientes.add(cliente);
+    }
 
-public boolean fazerLogin(String email, String senha){
-    return true;
-}
-
+    public Cliente fazerLogin(String email, String senha){
+        for(Cliente cliente : listaClientes){
+            if(cliente.autenticarCliente(email, senha)){
+                this.clienteLogado = cliente;
+                System.out.println("Login realizado com sucesso! Bem-vindo(a), " + cliente.getNome());
+                return cliente;
+            }
+    }
+    System.out.println("Erro: e-mail ou senha incorretos.");
+        return null; 
+    }
 }
