@@ -1,0 +1,80 @@
+package view;
+
+//importa as bibliotecas necessarias para fazer o layout e a depedencia de outros arquivos
+import javax.swing.*;
+import java.awt.*;
+import java.util.ArrayList;
+import model.Cliente;
+import persistence.GerenciadorArquivos;
+
+public class JanelaPrincipal extends JFrame {
+
+    //Decide qual tela está visivel no topo da pilha
+    private CardLayout gerenciadorTelas;
+
+    //Moldura para organizar e agrupar os elementos visuais na tela 
+    private JPanel containerPaineis;
+
+    //Guarda a lista com todos os clientes
+    private ArrayList<Cliente> listaClientes;
+
+    //Define o endereco onde os clientes ja catalogados estao armazenados
+    private final String CAMINHO_CLIENTES = "bancoDeDados/clientes.dat";
+
+    //Frase que indica ao compilador que o conteudo do arquivo eh conhecido
+    @SuppressWarnings("unchecked")
+
+    public JanelaPrincipal() {
+
+        //Nomeia a janela
+        setTitle("Sistema Cinema");
+        //Diz o tamanho da janela
+        setSize(800, 600);
+        //Define que a janela sera fechada no botao x
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        //Centraliza a tela no centro
+        setLocationRelativeTo(null);
+
+        listaClientes = (ArrayList<Cliente>) GerenciadorArquivos.carregar(CAMINHO_CLIENTES);
+
+        if(listaClientes == null) {
+            listaClientes = new ArrayList<>();
+        }
+
+        gerenciadorTelas = new CardLayout();
+        containerPaineis = new JPanel(gerenciadorTelas);
+
+        //Inicializa cada tela
+        TelaLogin telaLogin = new TelaLogin(this);
+        TelaCadastro telaCadastro = new TelaCadastro(this);
+
+        //Adiciona as telas ao sistema ja com os respectivos nomes
+        containerPaineis.add(telaLogin, "LOGIN");
+        containerPaineis.add (telaCadastro, "CADASTRO");
+
+        //Adiciona o container na janela principal
+        add(containerPaineis);
+        //Exibe a tela inicial(login)
+        mostrarTela("LOGIN");
+
+    }
+
+    //Como definido acima o gerenciadorTelas com o CardLayout 
+    public void mostrarTela(String nomeTela) {
+        gerenciadorTelas.show(containerPaineis, nomeTela);
+    }
+
+    public ArrayList<Cliente> getListaClientes() {
+        return listaClientes;
+    }
+
+    public void salvarClientes() {
+        GerenciadorArquivos.salvar(listaClientes, CAMINHO_CLIENTES);
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new JanelaPrincipal().setVisible(true);
+        });
+    }
+}
