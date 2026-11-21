@@ -5,6 +5,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.ArrayList;
 import model.Cliente;
+import model.Filme;
+import model.Sessao;
 import persistence.GerenciadorArquivos;
 
 public class JanelaPrincipal extends JFrame {
@@ -17,9 +19,13 @@ public class JanelaPrincipal extends JFrame {
 
     //Guarda a lista com todos os clientes
     private ArrayList<Cliente> listaClientes;
+    private ArrayList<Filme> listaFilmes;
+    private ArrayList<Sessao> listaSessoes;
 
     //Define o endereco onde os clientes ja catalogados estao armazenados
     private final String CAMINHO_CLIENTES = "bancoDeDados/clientes.dat";
+    private final String CAMINHO_FILMES = "bancoDeDados/filmes.dat";
+    private final String CAMINHO_SESSOES = "bancoDeDados/sessoes.dat";
 
     //Frase que indica ao compilador que o conteudo do arquivo eh conhecido
     @SuppressWarnings("unchecked")
@@ -41,6 +47,16 @@ public class JanelaPrincipal extends JFrame {
             listaClientes = new ArrayList<>();
         }
 
+        listaFilmes = (ArrayList<Filme>) GerenciadorArquivos.carregar(CAMINHO_FILMES);
+        if (listaFilmes == null) {
+            listaFilmes = new ArrayList<>();
+        }
+
+        listaSessoes = (ArrayList<Sessao>) GerenciadorArquivos.carregar(CAMINHO_SESSOES);
+        if (listaSessoes == null) {
+            listaSessoes = new ArrayList<>();
+        }
+
         gerenciadorTelas = new CardLayout();
         containerPaineis = new JPanel(gerenciadorTelas);
 
@@ -51,6 +67,7 @@ public class JanelaPrincipal extends JFrame {
         //Adiciona as telas ao sistema ja com os respectivos nomes
         containerPaineis.add(telaLogin, "LOGIN");
         containerPaineis.add (telaCadastro, "CADASTRO");
+        containerPaineis.add(telaAdmin, "ADMIN");
 
         //Adiciona o container na janela principal
         add(containerPaineis);
@@ -70,6 +87,22 @@ public class JanelaPrincipal extends JFrame {
 
     public void salvarClientes() {
         GerenciadorArquivos.salvar(listaClientes, CAMINHO_CLIENTES);
+    }
+
+    public ArrayList<Filme> getListaFilmes() {
+        return listaFilmes;
+    }
+
+    public void salvarFilmes() {
+        GerenciadorArquivos.salvar(listaFilmes, CAMINHO_FILMES);
+    }
+
+    public ArrayList<Sessao> getListaSessoes() {
+        return listaSessoes;
+    }
+
+    public void salvarSessoes() {
+        GerenciadorArquivos.salvar(listaSessoes, CAMINHO_SESSOES);
     }
 
     public static void main(String[] args) {

@@ -173,6 +173,7 @@ public class TelaCadastro extends JPanel {
 
     }
 
+    //Funcao que limpa os espacos preenchidos anteriormente para receber novos cadastros
     private void limparCampos() {
         campoNome.setText("");
         campoEmail.setText("");
