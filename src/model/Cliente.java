@@ -5,12 +5,12 @@ import java.io.Serializable;
 import exception.ClassificacaoIndicativaException;
 
 public abstract class Cliente implements Serializable{
-    private String nome;
-    private int idade;
-    private String cpf;
-    private String email;
-    private String senha;
-    private String tipoCliente;
+    protected String nome;
+    protected int idade;
+    protected String cpf;
+    protected String email;
+    protected String senha;
+    protected String tipoCliente;
    
 
     public Cliente(String nome, int idade,String cpf, String email, String senha, String tipoCliente){
