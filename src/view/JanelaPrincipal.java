@@ -27,6 +27,10 @@ public class JanelaPrincipal extends JFrame {
     private final String CAMINHO_FILMES = "bancoDeDados/filmes.dat";
     private final String CAMINHO_SESSOES = "bancoDeDados/sessoes.dat";
 
+    private Cliente clienteLogado;
+    private TelaCliente telaCliente;
+    private TelaAdmin telaAdmin;
+
     //Frase que indica ao compilador que o conteudo do arquivo eh conhecido
     @SuppressWarnings("unchecked")
 
@@ -63,11 +67,14 @@ public class JanelaPrincipal extends JFrame {
         //Inicializa cada tela
         TelaLogin telaLogin = new TelaLogin(this);
         TelaCadastro telaCadastro = new TelaCadastro(this);
+        telaCliente = new TelaCliente(this);
+        telaAdmin = new TelaAdmin(this);
 
         //Adiciona as telas ao sistema ja com os respectivos nomes
         containerPaineis.add(telaLogin, "LOGIN");
         containerPaineis.add (telaCadastro, "CADASTRO");
         containerPaineis.add(telaAdmin, "ADMIN");
+        containerPaineis.add(telaCliente, "CLIENTE");
 
         //Adiciona o container na janela principal
         add(containerPaineis);
@@ -79,6 +86,14 @@ public class JanelaPrincipal extends JFrame {
     //Como definido acima o gerenciadorTelas com o CardLayout 
     public void mostrarTela(String nomeTela) {
         gerenciadorTelas.show(containerPaineis, nomeTela);
+
+        if (nomeTela.equals("CLIENTE")) {
+            telaCliente.atualizarDados();
+        }
+
+        if (nomeTela.equals("ADMIN")) { 
+            telaAdmin.atualizarTela(); 
+        }
     }
 
     public ArrayList<Cliente> getListaClientes() {
@@ -103,6 +118,14 @@ public class JanelaPrincipal extends JFrame {
 
     public void salvarSessoes() {
         GerenciadorArquivos.salvar(listaSessoes, CAMINHO_SESSOES);
+    }
+
+    public void setClienteLogado (Cliente cliente) {
+        this.clienteLogado = cliente;
+    }
+
+    public Cliente getClienteLogado() {
+        return clienteLogado;
     }
 
     public static void main(String[] args) {
