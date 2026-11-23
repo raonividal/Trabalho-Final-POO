@@ -1,7 +1,8 @@
 package model;
 
 import java.io.Serializable;
-
+import java.util.ArrayList;
+import java.util.List;
 import exception.ClassificacaoIndicativaException;
 
 public abstract class Cliente implements Serializable{
@@ -11,7 +12,7 @@ public abstract class Cliente implements Serializable{
     private String email;
     private String senha;
     private String tipoCliente;
-   
+    private List<Review> meusReviews = new ArrayList<>();
 
     public Cliente(String nome, int idade,String cpf, String email, String senha, String tipoCliente){
         this.nome = nome;
@@ -45,6 +46,14 @@ public abstract class Cliente implements Serializable{
             throw new ClassificacaoIndicativaException("Cliente possui" + this.idade + " anos e o filme exige no minimo " 
             + classificacaoFilme + " anos.");
         }
-    }
+    } 
+
+   /*
+   public void avaliarFilme(){}
+   
+   
+   */ 
+
+
     
 }
