@@ -6,13 +6,14 @@ import java.util.List;
 import exception.ClassificacaoIndicativaException;
 
 public abstract class Cliente implements Serializable{
-    private String nome;
-    private int idade;
-    private String cpf;
-    private String email;
-    private String senha;
-    private String tipoCliente;
-    private List<Review> meusReviews = new ArrayList<>();
+    
+    protected String nome;
+    protected int idade;
+    protected String cpf;
+    protected String email;
+    protected String senha;
+    protected String tipoCliente;
+   
 
     public Cliente(String nome, int idade,String cpf, String email, String senha, String tipoCliente){
         this.nome = nome;
@@ -50,7 +51,7 @@ public abstract class Cliente implements Serializable{
 
    /*
    public void avaliarFilme(){}
-   
+
    
    */ 
 
