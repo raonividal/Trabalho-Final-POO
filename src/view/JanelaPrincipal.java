@@ -30,6 +30,7 @@ public class JanelaPrincipal extends JFrame {
     private Cliente clienteLogado;
     private TelaCliente telaCliente;
     private TelaAdmin telaAdmin;
+    private TelaBomboniere telaBomboniere;
 
     //Frase que indica ao compilador que o conteudo do arquivo eh conhecido
     @SuppressWarnings("unchecked")
@@ -39,7 +40,7 @@ public class JanelaPrincipal extends JFrame {
         //Nomeia a janela
         setTitle("Sistema Cinema");
         //Diz o tamanho da janela
-        setSize(800, 600);
+        setSize(950, 650);
         //Define que a janela sera fechada no botao x
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         //Centraliza a tela no centro
@@ -69,12 +70,14 @@ public class JanelaPrincipal extends JFrame {
         TelaCadastro telaCadastro = new TelaCadastro(this);
         telaCliente = new TelaCliente(this);
         telaAdmin = new TelaAdmin(this);
+        telaBomboniere = new TelaBomboniere(this);
 
         //Adiciona as telas ao sistema ja com os respectivos nomes
         containerPaineis.add(telaLogin, "LOGIN");
         containerPaineis.add (telaCadastro, "CADASTRO");
         containerPaineis.add(telaAdmin, "ADMIN");
         containerPaineis.add(telaCliente, "CLIENTE");
+        containerPaineis.add(telaBomboniere, "BOMBONIERE");
 
         //Adiciona o container na janela principal
         add(containerPaineis);
@@ -94,6 +97,12 @@ public class JanelaPrincipal extends JFrame {
         if (nomeTela.equals("ADMIN")) { 
             telaAdmin.atualizarTela(); 
         }
+    }
+
+    public void irParaBomboniere(Sessao sessao, ArrayList<int[]> coordenadas, String poltronas, double totalIngressos) {
+    telaBomboniere.prepararPedido(sessao, coordenadas, poltronas, totalIngressos);
+    mostrarTela("BOMBONIERE");
+
     }
 
     public ArrayList<Cliente> getListaClientes() {

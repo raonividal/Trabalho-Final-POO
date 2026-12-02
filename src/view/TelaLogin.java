@@ -90,20 +90,21 @@ public class TelaLogin extends JPanel {
             return;
         }
 
-        //Verificacao se quem esta acessando eh o admin 
+        // Verificacao se quem esta acessando eh o admin 
         if (email.equals("admin@cinema.com") && senha.equals("admin123")) {
             JOptionPane.showMessageDialog(this, "Bem-vindo, Administrador!");
             limparCampos();
-            // No Dia 3, trocaremos esta linha por: janela.mostrarTela("ADMIN");
+            janela.mostrarTela("ADMIN"); // <-- ADICIONADO: abre o painel do admin
             return;
         }
 
-        //Verificacao para confirmar que o cliente esta nos arquivos salvos
+        // Verificacao para confirmar que o cliente esta nos arquivos salvos
         for (Cliente c : janela.getListaClientes()) {
             if (c.getEmail().equalsIgnoreCase(email) && c.getSenha().equals(senha)) {
                 JOptionPane.showMessageDialog(this, "Login realizado com sucesso! Bem-vindo(a), " + c.getNome() + "!");
                 limparCampos();
-                // No Dia 4, trocaremos esta linha por: janela.mostrarTela("CATALOGO");
+                janela.setClienteLogado(c);      // <-- ADICIONADO: registra quem logou
+                janela.mostrarTela("CLIENTE");   // <-- ADICIONADO: abre o mapa de assentos
                 return;
             }
         }

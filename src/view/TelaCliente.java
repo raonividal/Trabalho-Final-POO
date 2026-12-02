@@ -128,7 +128,7 @@ public class TelaCliente extends JPanel {
 
         //Botao final da compra 
         gbc.gridy = 6;
-        JButton btnComprar = new JButton("Confirmar Compra");
+        JButton btnComprar = new JButton("Avançar para Bomboniere ->");
         btnComprar.addActionListener(e -> acaoFinalizarCompra());
         painel.add(btnComprar, gbc);
 
@@ -253,28 +253,22 @@ public class TelaCliente extends JPanel {
             return;
         }
 
-        //Efetiva a reserva dos assentos na memoria e monta o texto com o codigo das cadeiras escolhidas para o comprovante final
-        boolean[][] matriz = sessao.getSala().getAssentosOcupados();
-        StringBuilder assentosComprados = new StringBuilder();
-
-        for (int i = 0; i < coordenadasSelecionadas.size(); i++) {
-            int[] pos = coordenadasSelecionadas.get(i);
-            matriz[pos[0]][pos[1]] = true; // Marca como ocupado na Sala
-            assentosComprados.append(botoesSelecionados.get(i).getText()).append(" ");
+        //Percorre o bloco amarelo e junta o nome das cadeiras
+        StringBuilder assentosEscolhidos = new StringBuilder();
+        for (JButton btn : botoesSelecionados) {
+            assentosEscolhidos.append(btn.getText()).append(" ");
         }
 
-        //Salva a alteracao no arquivo sessoes.dat
-        janela.salvarSessoes();
+        //Calcula o valor unitario do ingresso (aplica 50% de desconto se escolheu Meia-Entrada)
+        double precoUnitario = sessao.getPrecoIngresso();
+        if (comboTipoIngresso.getSelectedIndex() == 1) {
+            precoUnitario /= 2.0;
+        }
 
-        JOptionPane.showMessageDialog(this,
-                "Compra confirmada!\n" +
-                "Filme: " + sessao.getFilme().getTitulo() + "\n" +
-                "Sala: " + sessao.getSala().getNumero() + " | Horário: " + sessao.getHorario() + "\n" +
-                "Poltronas: " + assentosComprados.toString() + "\n" +
-                lblResumoValor.getText(),
-                "Ingresso Emitido", JOptionPane.INFORMATION_MESSAGE);
+        //Multiplica o valor unitario pela quantidade de cadeiras selecionadas
+        double totalIngressos = precoUnitario * botoesSelecionados.size();
 
-        // Redesenha o mapa (as cadeiras compradas agora ficam vermelhas)
-        desenharMapaAssentos();
-    }
+        //Envia uma copia da lista de poltronas e os valores para a JanelaPrincipal abrir a Bomboniere
+        janela.irParaBomboniere(sessao, new ArrayList<>(coordenadasSelecionadas), assentosEscolhidos.toString(), totalIngressos);
+        }
 }
