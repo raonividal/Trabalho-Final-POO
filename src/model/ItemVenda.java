@@ -19,6 +19,8 @@ public abstract class ItemVenda implements Serializable {
         this.setPreco(preco);
     }
 
+    
+
     //getters e setters
     public String getNome() {
         return nome;

@@ -19,7 +19,7 @@ public class CarrinhoService {
     public double calcularSubtotal() {
         double subtotal = 0;
         for (ItemVenda item : carrinhoAtual) {
-            subtotal += item.calcularPrecoFinal();
+            subtotal += item.valorFinal();
         }
         return subtotal;
     }
@@ -28,7 +28,7 @@ public class CarrinhoService {
         double subtotal = calcularSubtotal();
         if (cliente instanceof ClienteAssinante) {
             ClienteAssinante assinante = (ClienteAssinante) cliente;
-            return subtotal * (1 - assinante.getDescontoBeneficio());
+            return subtotal * (1 - assinante.taxaDesconto());
         }
         return subtotal;
     }

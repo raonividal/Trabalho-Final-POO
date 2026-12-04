@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import exception.CpfJaCadastradoException;
 import exception.EmailJaCadastradoException;
 import model.Cliente;
 
@@ -33,11 +34,17 @@ public class GerenciadorClientes implements Serializable {
     }
 
 
-    public void cadastrarCliente(Cliente cliente) throws EmailJaCadastradoException{
-        for(Cliente novoCLiente : listaClientes){
-            if(novoCLiente.getEmail().equalsIgnoreCase(cliente.getEmail())){
+    public void cadastrarCliente(Cliente cliente) throws EmailJaCadastradoException, CpfJaCadastradoException{
+        if (cliente.getEmail().equalsIgnoreCase("admin@cinema.com")) {
+            throw new EmailJaCadastradoException("Este e-mail é reservado.");
+        }
+        for(Cliente clienteExistente : listaClientes){
+            if(clienteExistente.getEmail().equalsIgnoreCase(cliente.getEmail())){
                 throw new EmailJaCadastradoException("O e-mail" + cliente.getEmail() + 
                 " ja esta cadastrado, faça login para continuar.");
+            }
+            if(clienteExistente.getCpf().equals(cliente.getCpf())){
+                throw new CpfJaCadastradoException("Este CPF já está cadastrado.");
             }
         }
         this.listaClientes.add(cliente);

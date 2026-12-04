@@ -39,16 +39,6 @@ public class Bomboniere extends ItemVenda{
 
     @Override
     public double valorFinal(){
-
-        //inserir desconto do combo depois
-
-        if(combo){
-
-            return (this.getPreco() * 0.85);
-        }
-
-        else
-
-            return this.getPreco();
+        return getQuantidade()*this.getPreco();
     }
 }

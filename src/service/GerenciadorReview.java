@@ -14,10 +14,6 @@ public class GerenciadorReview implements Serializable {
         this.listaReviews = new ArrayList<>();
     }
 
-    public List<Review> getReviews() {
-        return this.listaReviews;
-    }
-
     public List<Review> getListaReviews() {
         return this.listaReviews;
     }
@@ -47,6 +43,16 @@ public class GerenciadorReview implements Serializable {
         this.listaReviews.add(review);
         System.out.println("Review adicionado com sucesso!");
         return true;
+    }
+
+    public boolean removerReview(String emailCLiente, String nomeFilme){
+        for(Review r : listaReviews){
+            if(r.getCliente().getEmail().equalsIgnoreCase(emailCLiente) 
+            && r.getNomeFilme().equalsIgnoreCase(nomeFilme)){
+                return true;
+            }
+        }
+        return false;
     }
 
     public List<Review> buscarReviewsPorFilme(String nomeFilme) {

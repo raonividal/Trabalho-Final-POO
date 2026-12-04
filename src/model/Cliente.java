@@ -1,8 +1,6 @@
 package model;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 import exception.ClassificacaoIndicativaException;
 
 public abstract class Cliente implements Serializable{
@@ -28,17 +26,20 @@ public abstract class Cliente implements Serializable{
     public int getIdade(){return this.idade;}
     public String getCpf(){return this.cpf;}
     public String getEmail(){return this.email;}
-    public String getSenha(){return this.senha;}
+
     
     public String getTipoCliente(){return this.tipoCliente;}
 
     public abstract double taxaDesconto();
 
+    public boolean conferirSenha(String senhaInformada){
+        return senhaInformada != null && this.senha.equals(senhaInformada);
+    }
+
 
      // Confirma que o email e a senha informados pelo usuário estão corretos.
     public boolean autenticarCliente(String emailInformado, String senhaInformada){
-        return this.email.equals(emailInformado) && this.senha.equals(senhaInformada);
-        
+    return this.email.equalsIgnoreCase(emailInformado) && this.senha.equals(senhaInformada);
     }
 
     // Verifica se o cliente tem idade suficiente para assistir o filme.
@@ -54,7 +55,6 @@ public abstract class Cliente implements Serializable{
 
    
    */ 
-
 
     
 }
