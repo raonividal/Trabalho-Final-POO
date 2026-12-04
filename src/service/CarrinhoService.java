@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import model.*;
 
 public class CarrinhoService {
-    private ArrayList<ItemVenda> carrinhoAtual;
+    private ArrayList<ItemCarrinho> carrinhoAtual;
     private ArrayList<Pedido> historicoPedidos;
 
     public CarrinhoService() {
@@ -12,14 +12,14 @@ public class CarrinhoService {
         this.historicoPedidos = new ArrayList<>();
     }
 
-    public void adicionarItem(ItemVenda item) {
+    public void adicionarItem(ItemCarrinho item) {
         carrinhoAtual.add(item);
     }
 
     public double calcularSubtotal() {
         double subtotal = 0;
-        for (ItemVenda item : carrinhoAtual) {
-            subtotal += item.valorFinal();
+        for (ItemCarrinho item : carrinhoAtual) {
+            subtotal += item.calcularPrecoFinal();
         }
         return subtotal;
     }
@@ -50,6 +50,6 @@ public class CarrinhoService {
         return null;
     }
 
-    public ArrayList<ItemVenda> getCarrinhoAtual() { return carrinhoAtual; }
+    public ArrayList<ItemCarrinho> getCarrinhoAtual() { return carrinhoAtual; }
     public ArrayList<Pedido> getHistoricoPedidos() { return historicoPedidos; }
 }
