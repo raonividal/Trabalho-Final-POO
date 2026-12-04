@@ -1,6 +1,9 @@
 package model;
 
-public abstract class ItemVenda {
+import java.io.Serializable;
+
+public abstract class ItemVenda implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     //atributos
     private String nome;

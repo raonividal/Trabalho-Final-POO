@@ -1,67 +1,80 @@
 package model;
 
-public class Ingresso extends ItemVenda{
+import java.io.Serializable;
 
-    private boolean meiaEntrada;
+public class Ingresso extends ItemVenda implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     private Sessao sessao;
+    private int linha;
+    private int coluna;
+    private boolean meiaEntrada;
 
-    private String assento;
-
-    //Construtor
-
-    public Ingresso(String nome, double preco, Sessao sessao, String assento, boolean meiaEntrada){
-
-        super(nome, preco);
-
-        this.setSessao(sessao);
-
-        this.setAssento(assento);
-
-        this.setMeiaEntrada(meiaEntrada);
-
+    public Ingresso(Sessao sessao, int linha, int coluna, boolean meiaEntrada) {
+        super(montarDescricao(sessao, linha, coluna, meiaEntrada), Sessao.PRECO_BASE);
+        this.sessao = sessao;
+        this.linha = linha;
+        this.coluna = coluna;
+        this.meiaEntrada = meiaEntrada;
     }
 
-    //getters e setters
+    public Ingresso(Sessao sessao, String codigoAssento, boolean meiaEntrada) {
+        this(
+            sessao,
+            Sala.parseAssento(codigoAssento)[0],
+            Sala.parseAssento(codigoAssento)[1],
+            meiaEntrada
+        );
+    }
+
+    private static String montarDescricao(Sessao sessao, int linha, int coluna, boolean meiaEntrada) {
+        String titulo = (sessao != null && sessao.getFilme() != null)
+                ? sessao.getFilme().getTitulo()
+                : "Sessão";
+        String assento = Sala.formatarAssento(linha, coluna);
+        String tipo = meiaEntrada ? "Meia" : "Inteira";
+        return titulo + " (" + assento + " - " + tipo + ")";
+    }
 
     public Sessao getSessao() {
         return sessao;
     }
 
-    public void setSessao(Sessao sessao) {
-        this.sessao = sessao;
+    public int getLinha() {
+        return linha;
     }
 
-    public String getAssento() {
-        return assento;
+    public int getColuna() {
+        return coluna;
     }
 
-    public void setAssento(String assento) {
-        this.assento = assento;
+    public String getCodigoAssento() {
+        return Sala.formatarAssento(linha, coluna);
     }
 
     public boolean isMeiaEntrada() {
         return meiaEntrada;
     }
 
-    public void setMeiaEntrada(boolean meiaEntrada) {
-        this.meiaEntrada = meiaEntrada;
-    }
-
-    //metodos
-
     @Override
-    public double valorFinal(){
+    public double valorFinal() {
+        double valor = (sessao != null) ? sessao.getPrecoBase() : this.getPreco();
 
-        if(meiaEntrada){
-
-            return (this.getPreco() * 0.5);
+        if (sessao != null && sessao.getSala() != null) {
+            String tipoSala = sessao.getSala().getTipoSala();
+            if (tipoSala != null && (tipoSala.equalsIgnoreCase("IMAX") || tipoSala.equalsIgnoreCase("VIP"))) {
+                valor *= 1.5;
+            }
         }
 
-        else
+        if (sessao != null && sessao.is3D()) {
+            valor *= 1.2;
+        }
 
-            return this.getPreco();
+        if (meiaEntrada) {
+            valor *= 0.5;
+        }
 
+        return valor;
     }
-
 }
