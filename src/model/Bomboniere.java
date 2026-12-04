@@ -9,5 +9,11 @@ public class Bomboniere extends ItemVenda{
         super(nome, preco);
 
     }
+
+    @Override 
+    public double valorFinal() {
+
+        return this.getPreco();
+    }
     
 }

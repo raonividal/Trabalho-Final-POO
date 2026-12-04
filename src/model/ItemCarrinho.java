@@ -30,6 +30,6 @@ public class ItemCarrinho {
  
     // Preço final = preço base do item (já com meia-entrada/combo, via polimorfismo) x quantidade
     public double calcularPrecoFinal() {
-        return item.getPreco() * quantidade;
+        return item.valorFinal() * quantidade;
     }
 }

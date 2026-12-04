@@ -1,8 +1,6 @@
 package model;
 
-import java.io.Serializable;
-
-public class Ingresso extends ItemVenda implements Serializable {
+public class Ingresso extends ItemVenda  {
     private static final long serialVersionUID = 1L;
 
     private Sessao sessao;
@@ -57,6 +55,7 @@ public class Ingresso extends ItemVenda implements Serializable {
     }
 
 
+    @Override 
     public double valorFinal() {
         double valor = (sessao != null) ? sessao.getPrecoBase() : this.getPreco();
 
