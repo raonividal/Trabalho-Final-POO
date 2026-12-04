@@ -7,7 +7,7 @@ import exception.NotaInvalidaException;
 public class Review implements Serializable{
     private final Cliente cliente;
     private final String nomeFilme;
-    private final double nota;
+    private final int nota;
     private final String comentario;
 
 
