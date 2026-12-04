@@ -56,7 +56,7 @@ public class Ingresso extends ItemVenda implements Serializable {
         return meiaEntrada;
     }
 
-    @Override
+
     public double valorFinal() {
         double valor = (sessao != null) ? sessao.getPrecoBase() : this.getPreco();
 

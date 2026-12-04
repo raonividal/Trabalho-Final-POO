@@ -37,9 +37,5 @@ public abstract class ItemVenda implements Serializable {
     public void setPreco(double preco) {
         this.preco = preco;
     }
-
-    //metodo para calcular o preco final
-
-    public abstract double valorFinal();
     
 }
