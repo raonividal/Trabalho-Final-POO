@@ -1,3 +1,4 @@
+import exception.CpfJaCadastradoException;
 import exception.EmailJaCadastradoException;
 import java.util.List;
 import model.ClienteAssinante;
@@ -67,6 +68,8 @@ public class Main {
             gerenciadorTeste.cadastrarCliente(jose);
         } catch (EmailJaCadastradoException e) {
             System.out.println("Exceção encontrada: " + e.getMessage());
+        }catch (CpfJaCadastradoException cje){
+            System.out.println("Cpf já cadastrado. " + cje.getMessage());
         }
     }
 }

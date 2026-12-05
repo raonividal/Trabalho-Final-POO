@@ -4,7 +4,10 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+import exception.NotaInvalidaException;
 import exception.ReviewDuplicadaException;
+import model.Cliente;
+import model.Filme;
 import model.Review;
 
 public class GerenciadorReview implements Serializable {
@@ -27,22 +30,17 @@ public class GerenciadorReview implements Serializable {
         }
     }
 
-    public boolean adicionarReview(Review review) throws ReviewDuplicadaException {
-        if (review == null) return false;
+    public void avaliarFilme(Cliente cliente, Filme filme, int nota, String comentario)
+        throws NotaInvalidaException, ReviewDuplicadaException {
 
         for (Review r : listaReviews) {
-            // Verifica se o mesmo cliente já avaliou o mesmo filme
-            boolean mesmoCliente = r.getCliente().getEmail().equalsIgnoreCase(review.getCliente().getEmail());
-            boolean mesmoFilme = r.getNomeFilme().equalsIgnoreCase(review.getNomeFilme());
-
-            if (mesmoCliente && mesmoFilme) {
-                throw new ReviewDuplicadaException("Você já avaliou este filme.");
-            }
+        if (r.getCliente().getEmail().equalsIgnoreCase(cliente.getEmail())
+                && r.getNomeFilme().equalsIgnoreCase(filme.getTitulo())) {
+            throw new ReviewDuplicadaException("Você já avaliou este filme.");
         }
+    }
 
-        this.listaReviews.add(review);
-        System.out.println("Review adicionado com sucesso!");
-        return true;
+        listaReviews.add(new Review(cliente, filme.getTitulo(), nota, comentario));
     }
 
     public boolean removerReview(String emailCLiente, String nomeFilme){
