@@ -78,7 +78,7 @@ public class ComponentesCinema {
         }
     }
 
-    /** Botão arredondado customizado */
+    //Cria os botoes pesonalizados com cantos arrendondados
     public static class BotaoArredondado extends JButton {
         private final Color corNormal;
         private final Color corHover;
@@ -115,7 +115,7 @@ public class ComponentesCinema {
         }
     }
 
-    /** Etiqueta colorida arredondada */
+    //Etiqueta colorida para destaque
     public static class BadgePill extends JLabel {
         private final Color corBase;
 
@@ -139,7 +139,7 @@ public class ComponentesCinema {
         }
     }
 
-    /** Pôster estilizado gerado pelo gênero da Sessao */
+    //Poster colorido para indicar a sessao e o filme de acordo com o genero
     public static class PosterFilmePanel extends JPanel {
         private final Sessao sessao;
 
@@ -194,7 +194,43 @@ public class ComponentesCinema {
         }
     }
 
-    /** Tela curva do cinema com feixe luminoso */
+    //Banner customizado para os produtos da bomboniere
+    public static class ProdutoBomboniereBanner extends JPanel {
+        private final Bomboniere prod;
+
+        public ProdutoBomboniereBanner(Bomboniere prod) {
+            this.prod = prod;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth(), h = getHeight();
+
+            boolean isCombo = "COMBOS".equalsIgnoreCase(prod.getCategoria());
+            Color c1 = isCombo ? new Color(180, 45, 25) : new Color(48, 52, 74);
+            Color c2 = isCombo ? new Color(95, 20, 28)  : new Color(28, 30, 44);
+            g2.setPaint(new GradientPaint(0, 0, c1, w, h, c2));
+            g2.fill(new RoundRectangle2D.Float(0, 0, w, h, 14, 14));
+
+            g2.setFont(new Font("SansSerif", Font.PLAIN, 36));
+            String icone = prod.getIcone() != null ? prod.getIcone() : "🍿";
+            g2.drawString(icone, 18, h / 2 + 13);
+
+            g2.setColor(new Color(0, 0, 0, 90));
+            g2.fillRoundRect(w - 102, 12, 88, 22, 10, 10);
+            g2.setColor(isCombo ? COR_VIP_OURO : COR_TEXTO);
+            g2.setFont(new Font("SansSerif", Font.BOLD, 10));
+            FontMetrics fm = g2.getFontMetrics();
+            String cat = (prod.getCategoria() != null ? prod.getCategoria() : "ITEM").toUpperCase();
+            g2.drawString(cat, w - 102 + (88 - fm.stringWidth(cat)) / 2, 27);
+            g2.dispose();
+        }
+    }
+
+    //Cria a tela curva que indica onde a tela do cinema se localiza com o feixe de luz
     public static class TelaCinemaPanel extends JPanel {
         public TelaCinemaPanel() { setOpaque(false); }
 
@@ -222,7 +258,7 @@ public class ComponentesCinema {
         }
     }
 
-    /** Botão em formato de poltrona de cinema */
+    //Desesnha um botao no formato de uma poltrona e muda a cor se estiver ocupado
     public static class BotaoPoltrona extends JButton {
         private final boolean ocupado;
         private boolean selecionado;
@@ -265,6 +301,7 @@ public class ComponentesCinema {
         }
     }
 
+    //Botao de filtro de categoria 
     public static JToggleButton criarPillFiltro(String texto, boolean selecionado) {
         JToggleButton btn = new JToggleButton(texto, selecionado);
         btn.setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -277,12 +314,14 @@ public class ComponentesCinema {
         return btn;
     }
 
+    //Cria uma caixa de texto 
     public static JTextField criarCampoTexto(String valorInicial) {
         JTextField txt = new JTextField(valorInicial);
         estilizarCampo(txt);
         return txt;
     }
 
+    //Aplica o tema das cores do cinema a qualquer caixa de texto
     public static void estilizarCampo(JTextField campo) {
         campo.setMaximumSize(new Dimension(320, 38));
         campo.setBackground(new Color(46, 46, 60));
@@ -294,6 +333,7 @@ public class ComponentesCinema {
         ));
     }
 
+    //Define a cor da etiqueta que identifica o tipo da sala 
     public static Color corBadgeSala(String tipoSala) {
         if (tipoSala == null) return COR_INFO_AZUL;
         if (tipoSala.equalsIgnoreCase("IMAX")) return COR_IMAX_ROXO;
@@ -301,6 +341,7 @@ public class ComponentesCinema {
         return COR_INFO_AZUL;
     }
 
+    //Mapeia a cor de acordo com as classificacoes
     public static Color corClassificacao(int idade) {
         if (idade == 0) return new Color(39, 174, 96);
         if (idade <= 10) return new Color(41, 128, 185);

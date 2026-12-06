@@ -11,7 +11,7 @@ public class Bomboniere extends ItemVenda{
 
     public Bomboniere (String nome, double preco){
         //Chama o outro construtor da bomboniere
-        this(nome, "Preparado na hora no Cine UFC", "Combos", "🍿", preco);
+        this(nome, "Preparado na hora no Cine UFC", "COMBOS", "🍿", preco);
     }
 
     public Bomboniere(String nome, String subtitiulo, String categoria, String icone, double preco) {
