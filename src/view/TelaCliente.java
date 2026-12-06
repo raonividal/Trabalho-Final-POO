@@ -39,7 +39,6 @@ public class TelaCliente extends JPanel {
     private Sessao sessaoSelecionada;
     private JLabel lblTituloAssentos;
     private JLabel lblSubAssentos;
-    private JComboBox<String> cmbIdioma;
     private JPanel painelGradePoltronas;
     private JLabel lblResumoAssentos;
     private List<int[]> poltronasSelecionadas = new ArrayList<>();
@@ -279,14 +278,10 @@ public class TelaCliente extends JPanel {
 
         JPanel painelIdioma = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         painelIdioma.setOpaque(false);
-        JLabel lblAudio = new JLabel("Áudio:");
+        JLabel lblAudio = new JLabel("🔊 Áudio definido pela sessão");
         lblAudio.setForeground(COR_TEXTO_SEC);
         lblAudio.setFont(new Font("SansSerif", Font.BOLD, 12));
-        cmbIdioma = new JComboBox<>(new String[]{"Dublado", "Legendado"});
-        cmbIdioma.setBackground(COR_CARD);
-        cmbIdioma.setForeground(COR_TEXTO);
         painelIdioma.add(lblAudio);
-        painelIdioma.add(cmbIdioma);
 
         topo.add(btnVoltar, BorderLayout.WEST);
         topo.add(infoCentro, BorderLayout.CENTER);
@@ -375,12 +370,6 @@ public class TelaCliente extends JPanel {
         lblTituloAssentos.setText("🎬 " + sessao.getFilme().getTitulo());
         lblSubAssentos.setText("Sala " + sala.getNumero() + " (" + sala.getTipoSala() + ")  •  " +
             (sessao.is3D() ? "3D" : "2D") + "  •  Horário: " + sessao.getHorario());
-
-        if (sessao.getAudio() != null && sessao.getAudio().toLowerCase().contains("legendado")) {
-            cmbIdioma.setSelectedItem("Legendado");
-        } else {
-            cmbIdioma.setSelectedItem("Dublado");
-        }
 
         painelGradePoltronas.removeAll();
         boolean[][] ocupados = sala.getAssentosOcupados();
@@ -477,9 +466,6 @@ public class TelaCliente extends JPanel {
             janela.exibirErro("Selecione pelo menos uma poltrona livre.");
             return;
         }
-
-        String idiomaEscolhido = (String) cmbIdioma.getSelectedItem();
-        sessaoSelecionada.setAudio(idiomaEscolhido);
 
         for (int[] pos : poltronasSelecionadas) {
             Ingresso ingresso = new Ingresso(sessaoSelecionada, pos[0], pos[1], false);
@@ -705,9 +691,51 @@ public class TelaCliente extends JPanel {
 
         MetodoPagamento pagamento;
         if ("PIX".equals(tipoPagamento)) {
-            String chave = JOptionPane.showInputDialog(janela, "Informe sua chave PIX (CPF, E-mail ou Aleatória):", cliente.getEmail());
-            if (chave == null || chave.trim().isEmpty()) return;
-            pagamento = new PagamentoPix(chave.trim());
+            String chaveCinema = "pix@cineufc.com.br";
+            double totalPagar = janela.getCarrinhoService().calcularTotalComDesconto(cliente);
+
+            JPanel painelPix = new JPanel(new BorderLayout(0, 10));
+            JLabel lblInstrucao = new JLabel(String.format(
+                "<html><center><b>Escaneie o QR Code ou copie a chave PIX do CINE UFC</b><br><br>" +
+                "Valor: <font color='#2ECC71'><b>R$ %.2f</b></font><br>" +
+                "Chave PIX (E-mail): <b>%s</b></center></html>", totalPagar, chaveCinema
+            ), SwingConstants.CENTER);
+
+            JPanel qrPanel = new JPanel() {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    int size = 120;
+                    int x0 = (getWidth() - size) / 2;
+                    g.setColor(Color.WHITE);
+                    g.fillRect(x0, 5, size, size);
+                    g.setColor(Color.BLACK);
+                    java.util.Random rnd = new java.util.Random(42);
+                    for (int r = 0; r < 12; r++) {
+                        for (int c = 0; c < 12; c++) {
+                            boolean canto = (r < 3 && c < 3) || (r < 3 && c > 8) || (r > 8 && c < 3);
+                            if (canto || rnd.nextBoolean()) {
+                                g.fillRect(x0 + 6 + c * 9, 11 + r * 9, 8, 8);
+                            }
+                        }
+                    }
+                }
+            };
+            qrPanel.setPreferredSize(new Dimension(260, 132));
+
+            painelPix.add(lblInstrucao, BorderLayout.NORTH);
+            painelPix.add(qrPanel, BorderLayout.CENTER);
+
+            int confirmou = JOptionPane.showConfirmDialog(
+                janela,
+                painelPix,
+                "Pagamento Instantâneo PIX - CINE UFC",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+            );
+            if (confirmou != JOptionPane.OK_OPTION) return;
+
+            pagamento = new PagamentoPix(chaveCinema);
         } else {
             String numero = JOptionPane.showInputDialog(janela, "Número do Cartão (16 dígitos):", "4532891022349981");
             if (numero == null || numero.trim().isEmpty()) return;
@@ -802,7 +830,7 @@ public class TelaCliente extends JPanel {
         JLabel lblRegra = new JLabel("<html><font color='#A5A8B9'>Exclusivo para clientes do Clube VIP (Assinantes).</font></html>");
         lblRegra.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JComboBox<String> cmbFilmes = new JComboBox<>();
+        JComboBox<Filme> cmbFilmes = new JComboBox<>();
         cmbFilmes.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         cmbFilmes.setAlignmentX(Component.LEFT_ALIGNMENT);
 
