@@ -1,186 +1,152 @@
 package view;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
+
+
+import exception.CpfJaCadastradoException;
+import exception.EmailJaCadastradoException;
 import model.Cliente;
 import model.ClienteAssinante;
 import model.ClienteComum;
+import view.ComponentesCinema.BotaoArredondado;
+import view.ComponentesCinema.CardArredondadoPanel;
+
+import static view.ComponentesCinema.*;
 
 public class TelaCadastro extends JPanel {
 
-    //Declaracao das variaveis que serao utilizadas com os seus respectivos tipos
     private JanelaPrincipal janela;
-    private JTextField campoNome;
-    private JTextField campoEmail;
-    private JTextField campoCpf;
-    private JTextField campoIdade;
-    private JPasswordField campoSenha;
-    private JCheckBox checkVip;
-
+    
     public TelaCadastro(JanelaPrincipal janela) {
 
         this.janela = janela;
-        
-        //Codigo similar a TelaLogin, inicializa uma nova formatacao em
-        //colunas e linhas, inicializa a borda externa dos objetos e faz
-        //o preenchimento automatico na horizontal
         setLayout(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 8, 8, 8);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        //Inicializa o titulo
-        JLabel lblTitulo = new JLabel("Cadastro de Cliente", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        add(lblTitulo, gbc);
+        //Criacao e formatacao visual do formulario de cadastro
+        CardArredondadoPanel card = new CardArredondadoPanel(22, COR_CARD, COR_BORDA, false);
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBorder(new EmptyBorder(30, 44, 30, 44));
 
-        //Prepara o campo de adicionar o nome
-        gbc.gridwidth = 1;
-        gbc.gridy = 1;
-        gbc.gridx = 0;
-        add(new JLabel("Nome Completo:"), gbc);
+        JLabel lblTitulo = new JLabel("📝 Criar Nova Conta");
+        lblTitulo.setFont(new Font("SansSerif", Font.BOLD, 26));
+        lblTitulo.setForeground(COR_TEXTO);
+        lblTitulo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //Campo onde se adiciona o nome 
-        campoNome = new JTextField(20);
-        gbc.gridx = 1;
-        add(campoNome, gbc);
+        JLabel lblSub = new JLabel("Cadastre-se para comprar ingressos e combos");
+        lblSub.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        lblSub.setForeground(COR_TEXTO_SEC);
+        lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //Prepara o campo onde se adiciona o email
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        add(new JLabel("E-mail:"), gbc);
+        JTextField txtNome = criarCampoTexto("");
+        JTextField txtIdade = criarCampoTexto("");
+        JTextField txtCpf = criarCampoTexto("");
+        JTextField txtEmail = criarCampoTexto("");
+        JPasswordField txtSenha = new JPasswordField();
+        estilizarCampo(txtSenha);
 
-        //Adiciona o campo para inserir o email
-        campoEmail = new JTextField(20);
-        gbc.gridx = 1;
-        add(campoEmail, gbc);
+        JCheckBox chkVip = new JCheckBox("Assinar Clube VIP (20% de desconto + escrever Reviews ⭐)");
+        chkVip.setOpaque(false);
+        chkVip.setForeground(COR_VIP_OURO);
+        chkVip.setFont(new Font("SansSerif", Font.BOLD, 12));
+        chkVip.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //Prepara o campo para inserir o cpf
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        add(new JLabel("CPF:"), gbc);
+        BotaoArredondado btnSalvar = new BotaoArredondado(
+            "FINALIZAR CADASTRO", COR_SUCESSO, new Color(39, 174, 96), Color.WHITE, 12
+        );
+        btnSalvar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnSalvar.setMaximumSize(new Dimension(320, 42));
 
-        //Adiciona o campo para insrir o cpf
-        campoCpf = new JTextField(20);
-        gbc.gridx = 1;
-        add(campoCpf, gbc);
+        BotaoArredondado btnVoltar = new BotaoArredondado(
+            "← Voltar ao Login", new Color(48, 48, 62), new Color(62, 62, 78), COR_TEXTO, 12
+        );
+        btnVoltar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnVoltar.setMaximumSize(new Dimension(320, 38));
 
-        //Prepara o campo para se adicionar a idade
-        gbc.gridy = 4;
-        gbc.gridx = 0;
-        add(new JLabel("Idade:"), gbc);
+        //Faz as verificacoes necessarias 
+        btnSalvar.addActionListener(e -> {
+            try {
+                String nome = txtNome.getText().trim();
+                String idadeStr = txtIdade.getText().trim();
+                String cpf = txtCpf.getText().trim();
+                String email = txtEmail.getText().trim();
+                String senha = new String(txtSenha.getPassword());
 
-        //Adiciona o campo para inserir a idade (usada na classificacao dos filmes)
-        campoIdade = new JTextField(20);
-        gbc.gridx = 1;
-        add(campoIdade, gbc);
+                if (nome.isEmpty() || idadeStr.isEmpty() || cpf.isEmpty() || email.isEmpty() || senha.isEmpty()) {
+                    throw new IllegalArgumentException("Preencha todos os campos obrigatórios.");
+                }
+                if (email.equalsIgnoreCase("Admin@admin.com")) {
+                    throw new IllegalArgumentException("Este e-mail é reservado ao administrador.");
+                }
 
-        //Prepara o campo para a senha 
-        gbc.gridy = 5;
-        gbc.gridx = 0;
-        add(new JLabel("Senha:"), gbc);
+                int idade = Integer.parseInt(idadeStr);
+                if (idade <= 0 || idade > 120) {
+                    throw new IllegalArgumentException("Informe uma idade válida.");
+                }
 
-        //adiciona o campo para inserir a senha
-        campoSenha = new JPasswordField(20);
-        gbc.gridx = 1;
-        add(campoSenha, gbc);
+                Cliente novoCliente = chkVip.isSelected()
+                    ? new ClienteAssinante(nome, idade, cpf, email, senha)
+                    : new ClienteComum(nome, idade, cpf, email, senha);
 
-        //Adiciona o campo para ser um cliente Vip
-        gbc.gridy = 6;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        checkVip = new JCheckBox("Quero ser cliente VIP");
-        add(checkVip, gbc);
+                janela.getGerenciadorClientes().cadastrarCliente(novoCliente);
+                janela.salvarTudo();
 
-        //Inicializacao e configuracao dos botoes para a operacao
-        JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        JButton btnSalvar = new JButton("Cadastrar");
-        JButton btnVoltar = new JButton("Voltar");
+                JOptionPane.showMessageDialog(this, "Cadastro realizado com sucesso! Faça login.");
+                txtNome.setText("");
+                txtIdade.setText("");
+                txtCpf.setText("");
+                txtEmail.setText("");
+                txtSenha.setText("");
+                chkVip.setSelected(false);
+                janela.mostrarTelaPrincipal("LOGIN");
 
-        painelBotoes.add(btnSalvar);
-        painelBotoes.add(btnVoltar);
-
-        gbc.gridy = 7;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        add(painelBotoes, gbc);
-
-        //Acao e funcionamento dos boteos
-        btnSalvar.addActionListener(e -> cadastrarCliente());
-
-        btnVoltar.addActionListener(e -> {
-            limparCampos();
-            janela.mostrarTela("LOGIN");
+            } catch (NumberFormatException ex) {
+                janela.exibirErro("Digite apenas números válidos no campo Idade.");
+            } catch (EmailJaCadastradoException | CpfJaCadastradoException | IllegalArgumentException ex) {
+                janela.exibirErro(ex.getMessage());
+            }
         });
+
+        //Salva e volta para a tela anterior
+        btnVoltar.addActionListener(e -> janela.mostrarTelaPrincipal("LOGIN"));
+
+        card.add(lblTitulo);
+        card.add(Box.createVerticalStrut(4));
+        card.add(lblSub);
+        card.add(Box.createVerticalStrut(18));
+        card.add(criarLabel("Nome Completo:")); card.add(txtNome); card.add(Box.createVerticalStrut(10));
+        card.add(criarLabel("Idade:")); card.add(txtIdade); card.add(Box.createVerticalStrut(10));
+        card.add(criarLabel("CPF:")); card.add(txtCpf); card.add(Box.createVerticalStrut(10));
+        card.add(criarLabel("E-mail:")); card.add(txtEmail); card.add(Box.createVerticalStrut(10));
+        card.add(criarLabel("Senha:")); card.add(txtSenha); card.add(Box.createVerticalStrut(14));
+        card.add(chkVip);
+        card.add(Box.createVerticalStrut(18));
+        card.add(btnSalvar);
+        card.add(Box.createVerticalStrut(8));
+        card.add(btnVoltar);
+
+        add(card);
     }
 
-    private void cadastrarCliente() {
-
-        String nome = campoNome.getText().trim();
-        String email = campoEmail.getText().trim();
-        String cpf = campoCpf.getText().trim();
-        String idadeTexto = campoIdade.getText().trim();
-        String senha = new String(campoSenha.getPassword());
-        String tipoCliente = checkVip.isSelected() ? "VIP" : "Comum";
-
-        //Validacao de espacos vazios
-        if (nome.isEmpty() || email.isEmpty() || cpf.isEmpty() || idadeTexto.isEmpty() || senha.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha todos os campos!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        //Convercao da idade em inteiro para String 
-        int idade;
-        try {
-            idade = Integer.parseInt(idadeTexto);
-            if (idade <= 0) {
-                JOptionPane.showMessageDialog(this, "Digite uma idade válida.", "Erro", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "O campo Idade deve conter apenas números.", "Erro", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        //Verificacao para impedir o cadastro de dois clientes com o mesmo email
-        for (Cliente c : janela.getListaClientes()) {
-            if (c.getEmail().equalsIgnoreCase(email)) {
-                JOptionPane.showMessageDialog(this, "Este e-mail já está cadastrado!", "Erro", JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-        }
-
-        //Com as informacoes obtidas faz o cadastro do cliente
-        Cliente novoCliente;
-
-        if (checkVip.isSelected()) {
-            novoCliente = new ClienteAssinante(nome, idade, cpf, email, senha);
-        } else {
-            novoCliente = new ClienteComum(nome, idade, cpf, email, senha);
-        }
-
-        janela.getListaClientes().add(novoCliente);
-        janela.salvarClientes();
-
-        //Avisa o usuario, limpa o formulario e retorna para o login
-        String status = checkVip.isSelected() ? "VIP / Assinante" : "Comum";
-        JOptionPane.showMessageDialog(this, "Cadastro realizado com sucesso (" + status + ")!");
-        limparCampos();
-        janela.mostrarTela("LOGIN");
-
+    //Efeito degrade
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        GradientPaint gp = new GradientPaint(0, 0, new Color(28, 16, 24), getWidth(), getHeight(), COR_FUNDO);
+        g2.setPaint(gp);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.dispose();
     }
 
-    //Funcao que limpa os espacos preenchidos anteriormente para receber novos cadastros
-    private void limparCampos() {
-        campoNome.setText("");
-        campoEmail.setText("");
-        campoCpf.setText("");
-        campoIdade.setText("");
-        campoSenha.setText("");
-        checkVip.setSelected(false);
+    //Fabrica os campos de texto do formulario
+    private JLabel criarLabel(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setForeground(COR_TEXTO_SEC);
+        lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return lbl;
     }
-
 }

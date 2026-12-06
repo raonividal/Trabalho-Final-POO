@@ -1,253 +1,366 @@
 package view;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
-import model.Filme;
-import model.Sala;
-import model.Sessao;
+
+import model.*;
+import view.ComponentesCinema.BotaoArredondado;
+import view.ComponentesCinema.CardArredondadoPanel;
+
+import static view.ComponentesCinema.*;
 
 public class TelaAdmin extends JPanel {
 
     private JanelaPrincipal janela;
-
-    //Inicializa as informacoes individuais de cada filme
-    private JTextField campoTitulo;
-    private JTextField campoGenero;
-    private JTextField campoDuracao;
-    private JComboBox<String> comboClassificacao;
-
-    //Inicializa as informacoes onde e quando os filmes serao passados
-    private JComboBox<Filme> comboFilmes;
-    private JTextField campoNumeroSala;
-    private JTextField campoHorario;
-    private JTextField campoPreco;
-
-    //Area de exbicao das sessoes salvas
-    private JTextArea areaSessoes;
+    private JPanel listaSessoesAdmin;
+    private JPanel listaBomboniereAdmin;
+    private JComboBox<String> cmbSalasAdmin;
 
     public TelaAdmin(JanelaPrincipal janela) {
         this.janela = janela;
+        setLayout(new BorderLayout(0, 15));
+        setBackground(COR_FUNDO);
+        setBorder(new EmptyBorder(22, 34, 22, 34));
 
-        //Separa a organizacao do layout em norte sul leste oeste (deixa um pequeno espacamento de 15 pixels)
-        setLayout(new BorderLayout(15, 15));
-        setBorder(BorderFactory.createEmptyBorder(20, 25, 20, 25));
+        JLabel titulo = new JLabel("⚙️ Painel Administrativo — Gestão CINE UFC");
+        titulo.setFont(new Font("SansSerif", Font.BOLD, 24));
+        titulo.setForeground(COR_VIP_OURO);
 
-        //Inicializa o painel principal, o titulo e a fonte do titulo
-        JPanel painelTopo = new JPanel(new BorderLayout());
-        JLabel lblTitulo = new JLabel("Painel do Administrador");
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
+        JTabbedPane abas = new JTabbedPane();
+        abas.setBackground(COR_CARD);
+        abas.setForeground(COR_TEXTO);
+        abas.setFont(new Font("SansSerif", Font.BOLD, 13));
 
-        //Botao de retornar
-        JButton btnSair = new JButton("Sair (Logout)");
-        btnSair.addActionListener(e -> janela.mostrarTela("LOGIN"));
+        abas.addTab("🎬 Filmes & Sessões", criarAbaFilmesSessoes());
+        abas.addTab("🍿 Catálogo Bomboniere", criarAbaBomboniere());
 
-        //Posiciona os elementos na tela usando o configurador acima (BorderLayout)
-        painelTopo.add(lblTitulo, BorderLayout.WEST);
-        painelTopo.add(btnSair, BorderLayout.EAST);
-        add(painelTopo, BorderLayout.NORTH);
-        
-        //Constroi o corpo da tela e divide em colunas 
-        JPanel painelCentro = new JPanel(new GridLayout(1, 2, 20, 0));
-        painelCentro.add(criarFormularioFilme()); //esquerda
-        painelCentro.add(criarFormularioSessao()); //direita
-        add(painelCentro, BorderLayout.CENTER);
-
-        //Lista as sessoes ja cadastradas ate entao
-        JPanel painelRodape = new JPanel(new BorderLayout(5, 5));
-        painelRodape.add(new JLabel("Sessões Cadastradas:"), BorderLayout.NORTH);
-
-        areaSessoes = new JTextArea(6, 40);
-        areaSessoes.setEditable(false);
-        painelRodape.add(new JScrollPane(areaSessoes), BorderLayout.CENTER);
-        add(painelRodape, BorderLayout.SOUTH);
-
-        //Carrega os filmes e as sessoes ja salvas
-        atualizarTela();
-    }
- 
-    //Constroi e vai retornar o painel com o formulario para cadastrar os filmes manualmente 
-    //fica organizado em titulo, genero, duracao e a classificacao
-    
-    private JPanel criarFormularioFilme() {
-        JPanel painel = new JPanel(new GridBagLayout());
-        painel.setBorder(BorderFactory.createTitledBorder("1. Cadastrar Novo Filme"));
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
-        gbc.gridx = 0; gbc.gridy = 0;
-        painel.add(new JLabel("Título:"), gbc);
-        campoTitulo = new JTextField(15);
-        gbc.gridx = 1;
-        painel.add(campoTitulo, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 1;
-        painel.add(new JLabel("Gênero:"), gbc);
-        campoGenero = new JTextField(15);
-        gbc.gridx = 1;
-        painel.add(campoGenero, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 2;
-        painel.add(new JLabel("Duração (min):"), gbc);
-        campoDuracao = new JTextField(15);
-        gbc.gridx = 1;
-        painel.add(campoDuracao, gbc);
-
-        gbc.gridx = 0; gbc.gridy = 3;
-        painel.add(new JLabel("Classificação:"), gbc);
-        String[] idades = {"Livre", "10 anos", "12 anos", "14 anos", "16 anos", "18 anos"};
-        comboClassificacao = new JComboBox<>(idades);
-        gbc.gridx = 1;
-        painel.add(comboClassificacao, gbc);
-
-        JButton btnSalvarFilme = new JButton("Salvar Filme");
-        btnSalvarFilme.addActionListener(e -> acaoSalvarFilme());
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
-        painel.add(btnSalvarFilme, gbc);
-
-        return painel;
+        add(titulo, BorderLayout.NORTH);
+        add(abas, BorderLayout.CENTER);
     }
 
-    //Constroi e vai retornar o painel para a criacao das sessoes 
-    //Organiza em grade com distincao de salas, horario e preco
-    private JPanel criarFormularioSessao() {
-        JPanel painel = new JPanel(new GridBagLayout());
-        painel.setBorder(BorderFactory.createTitledBorder("2. Criar Sessão"));
+    //Cria e remove filmes e sessoes
+    private JPanel criarAbaFilmesSessoes() {
+        JPanel aba = new JPanel(new BorderLayout(20, 0));
+        aba.setBackground(COR_FUNDO);
+        aba.setBorder(new EmptyBorder(16, 12, 12, 12));
 
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 6, 6, 6);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        //Formulário à esquerda
+        CardArredondadoPanel form = new CardArredondadoPanel(18, COR_CARD, COR_BORDA, false);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(new EmptyBorder(18, 20, 18, 20));
+        form.setPreferredSize(new Dimension(370, 0));
 
-        gbc.gridx = 0; gbc.gridy = 0;
-        painel.add(new JLabel("Filme:"), gbc);
-        comboFilmes = new JComboBox<>();
-        gbc.gridx = 1;
-        painel.add(comboFilmes, gbc);
+        JLabel lblForm = new JLabel("➕ Nova Sessão / Filme");
+        lblForm.setFont(new Font("SansSerif", Font.BOLD, 17));
+        lblForm.setForeground(COR_TEXTO);
+        lblForm.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        gbc.gridx = 0; gbc.gridy = 1;
-        painel.add(new JLabel("Nº da Sala:"), gbc);
-        campoNumeroSala = new JTextField(15);
-        gbc.gridx = 1;
-        painel.add(campoNumeroSala, gbc);
+        JTextField txtTitulo = criarCampoTexto("");
+        txtTitulo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtTitulo.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        gbc.gridx = 0; gbc.gridy = 2;
-        painel.add(new JLabel("Horário (ex: 19:30):"), gbc);
-        campoHorario = new JTextField(15);
-        gbc.gridx = 1;
-        painel.add(campoHorario, gbc);
+        JTextField txtGenero = criarCampoTexto("Ação / Aventura");
+        txtGenero.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtGenero.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        gbc.gridx = 0; gbc.gridy = 3;
-        painel.add(new JLabel("Preço (R$):"), gbc);
-        campoPreco = new JTextField("32.00", 15);
-        gbc.gridx = 1;
-        painel.add(campoPreco, gbc);
+        JTextField txtDuracao = criarCampoTexto("120");
+        txtDuracao.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtDuracao.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JButton btnCriarSessao = new JButton("Criar Sessão");
-        btnCriarSessao.addActionListener(e -> acaoCriarSessao());
-        gbc.gridx = 0; gbc.gridy = 4; gbc.gridwidth = 2;
-        painel.add(btnCriarSessao, gbc);
+        JComboBox<Integer> cmbClassif = new JComboBox<>(new Integer[]{0, 10, 12, 14, 16, 18});
+        cmbClassif.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cmbClassif.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        return painel;
-    }
+        cmbSalasAdmin = new JComboBox<>();
+        cmbSalasAdmin.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cmbSalasAdmin.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    /*Faz a verificacao se os dados do filme, se estiver correto, converte os itens necessarios
-    e salva o objeto na lista e limpa a tela 
-    */ 
+        JTextField txtHorario = criarCampoTexto("20:30");
+        txtHorario.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtHorario.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    private void acaoSalvarFilme() {
-        String titulo = campoTitulo.getText().trim();
-        String genero = campoGenero.getText().trim();
-        String duracaoTxt = campoDuracao.getText().trim();
+        JTextField txtPrecoBase = criarCampoTexto("30.00");
+        txtPrecoBase.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        txtPrecoBase.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        if (titulo.isEmpty() || genero.isEmpty() || duracaoTxt.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha todos os campos do filme!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        JComboBox<String> cmbAudio = new JComboBox<>(new String[]{"Dublado", "Legendado"});
+        cmbAudio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
+        cmbAudio.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        try {
-            int duracao = Integer.parseInt(duracaoTxt);
-            if (duracao <= 0) {
-                JOptionPane.showMessageDialog(this, "A duração deve ser maior que zero.", "Erro", JOptionPane.ERROR_MESSAGE);
-                return;
+        JCheckBox chk3D = new JCheckBox("Projeção em 3D (+R$ 8,00)");
+        chk3D.setOpaque(false);
+        chk3D.setForeground(COR_IMAX_ROXO);
+        chk3D.setFont(new Font("SansSerif", Font.BOLD, 12));
+        chk3D.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        BotaoArredondado btnAdicionar = new BotaoArredondado(
+            "Cadastrar Sessão", COR_SUCESSO, new Color(39, 174, 96), Color.WHITE, 12
+        );
+        btnAdicionar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
+        btnAdicionar.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        btnAdicionar.addActionListener(e -> {
+            try {
+                String tituloFilme = txtTitulo.getText().trim();
+                String genero = txtGenero.getText().trim();
+                int duracao = Integer.parseInt(txtDuracao.getText().trim());
+                int classif = (Integer) cmbClassif.getSelectedItem();
+                String horario = txtHorario.getText().trim();
+                double precoBase = Double.parseDouble(txtPrecoBase.getText().trim().replace(",", "."));
+                String audio = (String) cmbAudio.getSelectedItem();
+                int idxSala = cmbSalasAdmin.getSelectedIndex();
+
+                if (tituloFilme.isEmpty() || horario.isEmpty() || idxSala < 0) {
+                    throw new IllegalArgumentException("Preencha todos os campos da sessão.");
+                }
+
+                Sala salaEscolhida = janela.getSalas().get(idxSala);
+                Filme novoFilme = new Filme(tituloFilme, duracao, genero, classif, "");
+                janela.getFilmes().add(novoFilme);
+
+                Sessao novaSessao = new Sessao(novoFilme, salaEscolhida, horario, precoBase, chk3D.isSelected(), audio);
+                janela.getSessoes().add(novaSessao);
+
+                janela.salvarTudo();
+                atualizarPaineisAdmin();
+                txtTitulo.setText("");
+                JOptionPane.showMessageDialog(janela, "Filme e sessão cadastrados com sucesso!");
+            } catch (Exception ex) {
+                janela.exibirErro("Dados inválidos: " + ex.getMessage());
             }
+        });
 
-            // Converte a opcao escolhida na caixa para o numero inteiro da classificacao
-            int[] valoresIdade = {0, 10, 12, 14, 16, 18};
-            int classificacao = valoresIdade[comboClassificacao.getSelectedIndex()];
+        form.add(lblForm);
+        form.add(Box.createVerticalStrut(10));
+        form.add(criarLabel("Título do Filme:")); form.add(txtTitulo);
+        form.add(Box.createVerticalStrut(6));
+        form.add(criarLabel("Gênero:")); form.add(txtGenero);
+        form.add(Box.createVerticalStrut(6));
+        form.add(criarLabel("Duração (min) e Classificação:"));
+        form.add(txtDuracao); form.add(Box.createVerticalStrut(4)); form.add(cmbClassif);
+        form.add(Box.createVerticalStrut(6));
+        form.add(criarLabel("Sala:")); form.add(cmbSalasAdmin);
+        form.add(Box.createVerticalStrut(6));
+        form.add(criarLabel("Horário e Preço Base (R$):"));
+        form.add(txtHorario); form.add(Box.createVerticalStrut(4)); form.add(txtPrecoBase);
+        form.add(Box.createVerticalStrut(6));
+        form.add(criarLabel("Áudio:")); form.add(cmbAudio);
+        form.add(Box.createVerticalStrut(8));
+        form.add(chk3D);
+        form.add(Box.createVerticalStrut(12));
+        form.add(btnAdicionar);
 
-            // Instancia o objeto oficial do contrato e salva no arquivo .dat via JanelaPrincipal
-            Filme novoFilme = new Filme(titulo, genero, duracao, classificacao);
-            janela.getListaFilmes().add(novoFilme);
-            janela.salvarFilmes();
+        // Lista à direita
+        listaSessoesAdmin = new JPanel();
+        listaSessoesAdmin.setLayout(new BoxLayout(listaSessoesAdmin, BoxLayout.Y_AXIS));
+        listaSessoesAdmin.setBackground(COR_FUNDO);
 
-            JOptionPane.showMessageDialog(this, "Filme cadastrado com sucesso!");
-            campoTitulo.setText("");
-            campoGenero.setText("");
-            campoDuracao.setText("");
-            atualizarTela();
+        JScrollPane scroll = new JScrollPane(listaSessoesAdmin);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(COR_FUNDO);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
 
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Digite apenas números na duração.", "Erro", JOptionPane.ERROR_MESSAGE);
-        }
+        aba.add(form, BorderLayout.WEST);
+        aba.add(scroll, BorderLayout.CENTER);
+        return aba;
     }
 
-    /**
-     * Valida os dados do Formulario de sessao e instancia os objetos
-     * verifica se ha um filme selecionado valida os campos obrigatorios e cria e salva a nova sessao
-    */
-    private void acaoCriarSessao() {
-        Filme filmeEscolhido = (Filme) comboFilmes.getSelectedItem();
-        if (filmeEscolhido == null) {
-            JOptionPane.showMessageDialog(this, "Cadastre um filme primeiro!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+    //Editar nome, preco e itens da bomboniere
+    private JPanel criarAbaBomboniere() {
+        JPanel aba = new JPanel(new BorderLayout(20, 0));
+        aba.setBackground(COR_FUNDO);
+        aba.setBorder(new EmptyBorder(16, 12, 12, 12));
 
-        String salaTxt = campoNumeroSala.getText().trim();
-        String horario = campoHorario.getText().trim();
-        String precoTxt = campoPreco.getText().trim().replace(",", ".");
+        // Formulário novo produto
+        CardArredondadoPanel form = new CardArredondadoPanel(18, COR_CARD, COR_BORDA, false);
+        form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
+        form.setBorder(new EmptyBorder(18, 20, 18, 20));
+        form.setPreferredSize(new Dimension(370, 0));
 
-        if (salaTxt.isEmpty() || horario.isEmpty() || precoTxt.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha todos os campos da sessão!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
+        JLabel lblForm = new JLabel("➕ Novo Produto Bomboniere");
+        lblForm.setFont(new Font("SansSerif", Font.BOLD, 17));
+        lblForm.setForeground(COR_TEXTO);
+        lblForm.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        try {
-            int numeroSala = Integer.parseInt(salaTxt);
-            double preco = Double.parseDouble(precoTxt);
+        JTextField txtNome = criarCampoTexto("");
+        txtNome.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtNome.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            // Instancia Sala e Sessao conforme o contrato e salva no arquivo .dat
-            Sala sala = new Sala(numeroSala);
-            Sessao novaSessao = new Sessao(filmeEscolhido, sala, horario, preco);
-            janela.getListaSessoes().add(novaSessao);
-            janela.salvarSessoes();
+        JTextField txtSub = criarCampoTexto("Descrição do combo ou lanche");
+        txtSub.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtSub.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            JOptionPane.showMessageDialog(this, "Sessão criada com sucesso!");
-            campoNumeroSala.setText("");
-            campoHorario.setText("");
-            atualizarTela();
+        JComboBox<String> cmbCat = new JComboBox<>(new String[]{"COMBOS", "PIPOCAS", "SALGADOS", "BEBIDAS", "DOCES"});
+        cmbCat.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        cmbCat.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Número da sala e preço devem ser numéricos.", "Erro", JOptionPane.ERROR_MESSAGE);
-        }
+        JTextField txtIcone = criarCampoTexto("🍿");
+        txtIcone.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtIcone.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JTextField txtPreco = criarCampoTexto("25.00");
+        txtPreco.setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
+        txtPreco.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        BotaoArredondado btnSalvarProd = new BotaoArredondado(
+            "Adicionar ao Cardápio", COR_SUCESSO, new Color(39, 174, 96), Color.WHITE, 12
+        );
+        btnSalvarProd.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        btnSalvarProd.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        btnSalvarProd.addActionListener(e -> {
+            try {
+                String nome = txtNome.getText().trim();
+                String sub = txtSub.getText().trim();
+                String cat = (String) cmbCat.getSelectedItem();
+                String icone = txtIcone.getText().trim();
+                double preco = Double.parseDouble(txtPreco.getText().trim().replace(",", "."));
+
+                if (nome.isEmpty() || preco <= 0) {
+                    throw new IllegalArgumentException("Preencha um nome e preço válidos.");
+                }
+
+                janela.getCatalogoBomboniere().add(new Bomboniere(nome, sub, cat, icone, preco));
+                janela.salvarTudo();
+                atualizarPaineisAdmin();
+                txtNome.setText("");
+                JOptionPane.showMessageDialog(janela, "Produto adicionado à Bomboniere!");
+            } catch (Exception ex) {
+                janela.exibirErro("Dados inválidos: " + ex.getMessage());
+            }
+        });
+
+        form.add(lblForm);
+        form.add(Box.createVerticalStrut(14));
+        form.add(criarLabel("Nome do Produto:")); form.add(txtNome);
+        form.add(Box.createVerticalStrut(10));
+        form.add(criarLabel("Subtítulo / Descrição:")); form.add(txtSub);
+        form.add(Box.createVerticalStrut(10));
+        form.add(criarLabel("Categoria:")); form.add(cmbCat);
+        form.add(Box.createVerticalStrut(10));
+        form.add(criarLabel("Ícone (Emoji):")); form.add(txtIcone);
+        form.add(Box.createVerticalStrut(10));
+        form.add(criarLabel("Preço (R$):")); form.add(txtPreco);
+        form.add(Box.createVerticalStrut(18));
+        form.add(btnSalvarProd);
+
+        // Lista de produtos existentes
+        listaBomboniereAdmin = new JPanel();
+        listaBomboniereAdmin.setLayout(new BoxLayout(listaBomboniereAdmin, BoxLayout.Y_AXIS));
+        listaBomboniereAdmin.setBackground(COR_FUNDO);
+
+        JScrollPane scroll = new JScrollPane(listaBomboniereAdmin);
+        scroll.setBorder(null);
+        scroll.getViewport().setBackground(COR_FUNDO);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+
+        aba.add(form, BorderLayout.WEST);
+        aba.add(scroll, BorderLayout.CENTER);
+        return aba;
     }
 
 
-    /**
-     * Recarrega os componentes visuais com os dados atuais do sistema
-     * recarrega o menu
-     */
-    public void atualizarTela() {
-        comboFilmes.removeAllItems();
-        for (Filme f : janela.getListaFilmes()) {
-            comboFilmes.addItem(f);
+    //Eh atualizado sempre que algum item eh adicionado ou o admin abre a aba
+    public void atualizarPaineisAdmin() {
+        if (cmbSalasAdmin != null) {
+            cmbSalasAdmin.removeAllItems();
+            for (Sala s : janela.getSalas()) {
+                cmbSalasAdmin.addItem("Sala " + s.getNumero() + " (" + s.getTipoSala() + ")");
+            }
         }
 
-        StringBuilder sb = new StringBuilder();
-        for (Sessao s : janela.getListaSessoes()) {
-            sb.append("• ").append(s.toString()).append("\n");
+        if (listaSessoesAdmin != null) {
+            listaSessoesAdmin.removeAll();
+            for (Sessao s : janela.getSessoes()) {
+                CardArredondadoPanel row = new CardArredondadoPanel(12, COR_CARD, COR_BORDA, false);
+                row.setLayout(new BorderLayout(10, 0));
+                row.setBorder(new EmptyBorder(10, 16, 10, 16));
+                row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+
+                JLabel lbl = new JLabel(String.format("🎬 %s  |  Sala %d (%s)  |  %s  |  %s  |  Base: R$ %.2f",
+                    s.getFilme().getTitulo(), s.getSala().getNumero(), s.getSala().getTipoSala(),
+                    s.is3D() ? "3D" : "2D", s.getHorario(), s.getPrecoBase()));
+                lbl.setForeground(COR_TEXTO);
+                lbl.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+                BotaoArredondado btnRem = new BotaoArredondado(
+                    "Remover", new Color(95, 35, 42), new Color(135, 45, 55), Color.WHITE, 8
+                );
+                btnRem.addActionListener(e -> {
+                    janela.getSessoes().remove(s);
+                    janela.salvarTudo();
+                    atualizarPaineisAdmin();
+                });
+
+                row.add(lbl, BorderLayout.CENTER);
+                row.add(btnRem, BorderLayout.EAST);
+                listaSessoesAdmin.add(row);
+                listaSessoesAdmin.add(Box.createVerticalStrut(8));
+            }
+            listaSessoesAdmin.revalidate();
+            listaSessoesAdmin.repaint();
         }
-        areaSessoes.setText(sb.length() == 0 ? "Nenhuma sessão cadastrada ainda." : sb.toString());
+
+        if (listaBomboniereAdmin != null) {
+            listaBomboniereAdmin.removeAll();
+            for (Bomboniere b : janela.getCatalogoBomboniere()) {
+                CardArredondadoPanel row = new CardArredondadoPanel(12, COR_CARD, COR_BORDA, false);
+                row.setLayout(new BorderLayout(10, 0));
+                row.setBorder(new EmptyBorder(10, 16, 10, 16));
+                row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
+
+                JLabel lbl = new JLabel(String.format("%s %s [%s]  —  R$ %.2f",
+                    b.getIcone() != null ? b.getIcone() : "🍿", b.getNome(), b.getCategoria(), b.getPreco()));
+                lbl.setForeground(COR_TEXTO);
+                lbl.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+                JPanel botoes = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+                botoes.setOpaque(false);
+
+                BotaoArredondado btnEditar = new BotaoArredondado(
+                    "Editar Preço", COR_INFO_AZUL, new Color(41, 128, 185), Color.WHITE, 8
+                );
+                btnEditar.addActionListener(e -> {
+                    String novoPreco = JOptionPane.showInputDialog(janela, "Novo preço para " + b.getNome() + ":", b.getPreco());
+                    if (novoPreco != null && !novoPreco.trim().isEmpty()) {
+                        try {
+                            b.setPreco(Double.parseDouble(novoPreco.trim().replace(",", ".")));
+                            janela.salvarTudo();
+                            atualizarPaineisAdmin();
+                        } catch (NumberFormatException ex) {
+                            janela.exibirErro("Valor inválido.");
+                        }
+                    }
+                });
+
+                BotaoArredondado btnRem = new BotaoArredondado(
+                    "Excluir", new Color(95, 35, 42), new Color(135, 45, 55), Color.WHITE, 8
+                );
+                btnRem.addActionListener(e -> {
+                    janela.getCatalogoBomboniere().remove(b);
+                    janela.salvarTudo();
+                    atualizarPaineisAdmin();
+                });
+
+                botoes.add(btnEditar);
+                botoes.add(btnRem);
+
+                row.add(lbl, BorderLayout.CENTER);
+                row.add(botoes, BorderLayout.EAST);
+                listaBomboniereAdmin.add(row);
+                listaBomboniereAdmin.add(Box.createVerticalStrut(8));
+            }
+            listaBomboniereAdmin.revalidate();
+            listaBomboniereAdmin.repaint();
+        }
     }
-
+    
+    private JLabel criarLabel(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setForeground(COR_TEXTO_SEC);
+        lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+        return lbl;
+    }
 }

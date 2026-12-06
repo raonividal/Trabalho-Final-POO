@@ -29,7 +29,7 @@ public class ComponentesCinema {
     
     
     //Card arrendondado com a sombra e destaque quando passar o mouse
-    public static class CardArrendondadoPanel extends JPanel {
+    public static class CardArredondadoPanel extends JPanel {
 
         //Guarda as informações para os cantos arrendondados e se o mouse esta em cima
         private final int raio;
@@ -37,7 +37,7 @@ public class ComponentesCinema {
         private final Color corBorda;
         private boolean hovered = false;
 
-        public CardArrendondadoPanel (int raio, Color corFundo, Color corBorda, boolean interativo) {
+        public CardArredondadoPanel (int raio, Color corFundo, Color corBorda, boolean interativo) {
 
             this.raio = raio;
             this.corFundo = corFundo;

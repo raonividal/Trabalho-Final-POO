@@ -17,17 +17,6 @@ import static view.ComponentesCinema.*;
 
 public class JanelaPrincipal extends JFrame {
 
-    //Decide qual tela está visivel no topo da pilha
-    private CardLayout gerenciadorTelas;
-
-    //Moldura para organizar e agrupar os elementos visuais na tela 
-    private JPanel containerPaineis;
-
-    //Guarda a lista com todos os clientes
-    private ArrayList<Cliente> listaClientes;
-    private ArrayList<Filme> listaFilmes;
-    private ArrayList<Sessao> listaSessoes;
-
     //Define o endereco onde os clientes ja catalogados estao armazenados
     public static final String ARQUIVO_SALAS      = "bancoDeDados/salas.dat";
     public static final String ARQUIVO_FILMES     = "bancoDeDados/filmes.dat";
@@ -95,28 +84,28 @@ public class JanelaPrincipal extends JFrame {
     //Persistencia dos dados (gerenciador de arquivos + dados iniciais)
     @SuppressWarnings("unchecked")
     private void carregarDadosPersistidos() {
-        // 1. Salas
+        //1-Salas
         salas = (List<Sala>) GerenciadorArquivos.carregar(ARQUIVO_SALAS);
         if (salas == null || salas.isEmpty()) {
             salas = DadosIniciais.criarSalasPadrao();
             GerenciadorArquivos.salvar(salas, ARQUIVO_SALAS);
         }
 
-        // 2. Filmes
+        //2-Filmes
         filmes = (List<Filme>) GerenciadorArquivos.carregar(ARQUIVO_FILMES);
         if (filmes == null || filmes.isEmpty()) {
             filmes = DadosIniciais.criarFilmesPadrao();
             GerenciadorArquivos.salvar(filmes, ARQUIVO_FILMES);
         }
 
-        // 3. Sessões
+        //3-Sessões
         sessoes = (List<Sessao>) GerenciadorArquivos.carregar(ARQUIVO_SESSOES);
         if (sessoes == null || sessoes.isEmpty()) {
             sessoes = DadosIniciais.criarSessoesPadrao(filmes, salas);
             GerenciadorArquivos.salvar(sessoes, ARQUIVO_SESSOES);
         }
 
-        // 4. Clientes (via GerenciadorClientes)
+        //4-Clientes (via GerenciadorClientes)
         gerenciadorClientes = new GerenciadorClientes();
         List<Cliente> clientesSalvos = (List<Cliente>) GerenciadorArquivos.carregar(ARQUIVO_CLIENTES);
         if (clientesSalvos == null || clientesSalvos.isEmpty()) {
@@ -129,14 +118,14 @@ public class JanelaPrincipal extends JFrame {
             } catch (Exception ignored) {}
         }
 
-        // 5. Bomboniere (16 itens categorizados)
+        //5-Bomboniere (16 itens categorizados)
         catalogoBomboniere = (List<Bomboniere>) GerenciadorArquivos.carregar(ARQUIVO_BOMBONIERE);
         if (catalogoBomboniere == null || catalogoBomboniere.isEmpty()) {
             catalogoBomboniere = criarBomboniereInicial();
             GerenciadorArquivos.salvar(catalogoBomboniere, ARQUIVO_BOMBONIERE);
         }
 
-        // 6. Reviews (via GerenciadorReview)
+        //6-Reviews (via GerenciadorReview)
         gerenciadorReview = new GerenciadorReview();
         List<Review> reviewsSalvas = (List<Review>) GerenciadorArquivos.carregar(ARQUIVO_REVIEWS);
         if (reviewsSalvas == null) {
@@ -145,7 +134,7 @@ public class JanelaPrincipal extends JFrame {
         }
         gerenciadorReview.setListaReviews(reviewsSalvas);
 
-        // 7. Histórico de Pedidos e CarrinhoService
+        //7-Histórico de Pedidos e CarrinhoService
         historicoPedidos = (List<Pedido>) GerenciadorArquivos.carregar(ARQUIVO_PEDIDOS);
         if (historicoPedidos == null) {
             historicoPedidos = new ArrayList<>();

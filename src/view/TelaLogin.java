@@ -1,120 +1,133 @@
 package view;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
+
 import model.Cliente;
+import view.ComponentesCinema.BotaoArredondado;
+import view.ComponentesCinema.CardArrendondadoPanel;
+
+import static view.ComponentesCinema.*;
 
 public class TelaLogin extends JPanel {
 
     //Guarda a referencia da janela principal
     private JanelaPrincipal janela;
-    //Caixa de texto que sera digitado o email
-    private JTextField campoEmail;
-    //Caixa de texto especial para senhas (digito com *)
-    private JPasswordField campoSenha;
 
+
+    /**
+     * Constroi e exibe a tela de login centralizada, montando os campos de autenticacao,
+     * botoes de confirmacao e a logica e verificacao da validacao de acesso
+     */
     public TelaLogin(JanelaPrincipal janela) {
         this.janela = janela;
 
         //Define um novo gerenciador de layout que transforma o painel em uma tabela flexivel 
         setLayout(new GridBagLayout());
-        //Cria um objeto para posicionar a tela, ajustando em linhas e colunas 
-        GridBagConstraints gbc = new GridBagConstraints();
-        //Regras que definem a margem externa ao redor de cada componente
-        gbc.insets = new Insets(8, 8, 8, 8);
-        //Estica os componentes horizontalmente para preencher a tela
-        gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        //------------------------------------------------------------------------------------------------
+        //Instancia e configura o cartao central com os campos da tela de login
+        CardArrendondadoPanel cardLogin = new CardArrendondadoPanel(22, COR_CARD, COR_BORDA, false);
+        cardLogin.setLayout(new BoxLayout(cardLogin, BoxLayout.Y_AXIS));
+        cardLogin.setBorder(new EmptyBorder(36, 48, 36, 48));
 
-        //Cria o rotulo de texto para servir como titulo
-        JLabel lblTitulo = new JLabel("Login - Sistema de Cinema", SwingConstants.CENTER);
-        //Muda a fonte e o tamanho da letra
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 22));
-        //Define onde o titulo vai ficar no GridBagLayout
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        //Insere o titulo dentro do painel
-        add(lblTitulo, gbc);
+        JLabel lblLogo = new JLabel("🎬 CINE UFC");
+        lblLogo.setFont(new Font("SansSerif", Font.BOLD, 34));
+        lblLogo.setForeground(COR_DESTAQUE);
+        lblLogo.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        //Mesmas funcoes para o campo do email
-        gbc.gridwidth = 1; 
-        gbc.gridy = 1;
-        gbc.gridx = 0;
-        add(new JLabel("E-mail:"), gbc);
+        JLabel lblSub = new JLabel("Experiência Cinema • IMAX • VIP • 3D");
+        lblSub.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        lblSub.setForeground(COR_TEXTO_SEC);
+        lblSub.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        campoEmail = new JTextField(20);
-        gbc.gridx = 1;
-        add(campoEmail, gbc);
+        JTextField txtEmail = criarCampoTexto("admin@cinema.com");
+        JPasswordField txtSenha = new JPasswordField("123");
+        estilizarCampo(txtSenha);
 
-        //Mesamas funcoes para o campo da senha
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        add(new JLabel("Senha:"), gbc);
-        
-        campoSenha = new JPasswordField(20);
-        gbc.gridx = 1;
-        add(campoSenha, gbc);
+        BotaoArredondado btnEntrar = new BotaoArredondado(
+            "ENTRAR NO SISTEMA", COR_DESTAQUE, COR_DESTAQUE_HOV, Color.WHITE, 12
+        );
+        btnEntrar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnEntrar.setMaximumSize(new Dimension(320, 44));
 
-        //Formatacao do painel para adicionar os botoes e comportar dois botoes lado a lado
-        JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
-        JButton btnEntrar = new JButton("Entrar");
-        JButton btnCadastrar = new JButton("Criar Conta");
+        BotaoArredondado btnCadastrar = new BotaoArredondado(
+            "Criar Nova Conta", new Color(48, 48, 62), new Color(62, 62, 78), COR_TEXTO, 12
+        );
+        btnCadastrar.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnCadastrar.setMaximumSize(new Dimension(320, 40));
 
-        painelBotoes.add(btnEntrar);
-        painelBotoes.add(btnCadastrar);
+        JLabel lblDica = new JLabel("<html><center><font color='#8E92A4' size='2'>" +
+            "VIP: admin@cinema.com / 123 &nbsp;|&nbsp; Comum: menor@cinema.com / 123<br>" +
+            "Painel Admin: Admin@admin.com / 123</font></center></html>");
+        lblDica.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        gbc.gridwidth = 2;
-        add(painelBotoes, gbc);
+        btnEntrar.addActionListener(e -> {
+            String email = txtEmail.getText().trim();
+            String senha = new String(txtSenha.getPassword());
 
-        //Acao e funcionamento dos botoes
-        btnEntrar.addActionListener(e -> realizarLogin());
-
-        btnCadastrar.addActionListener(e -> {
-            limparCampos();
-            janela.mostrarTela("CADASTRO");
-        });
-    }
-
-    private void realizarLogin() {
-        String email = campoEmail.getText().trim();
-
-        String senha = new String(campoSenha.getPassword());
-
-        //Verificacao se os campos foram preenchidos
-        if (email.isEmpty() || senha.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Preencha e-mail e senha!", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // Verificacao se quem esta acessando eh o admin 
-        if (email.equals("admin@cinema.com") && senha.equals("admin123")) {
-            JOptionPane.showMessageDialog(this, "Bem-vindo, Administrador!");
-            limparCampos();
-            janela.mostrarTela("ADMIN"); // <-- ADICIONADO: abre o painel do admin
-            return;
-        }
-
-        // Verificacao para confirmar que o cliente esta nos arquivos salvos
-        for (Cliente c : janela.getListaClientes()) {
-            if (c.getEmail().equalsIgnoreCase(email) && c.getSenha().equals(senha)) {
-                JOptionPane.showMessageDialog(this, "Login realizado com sucesso! Bem-vindo(a), " + c.getNome() + "!");
-                limparCampos();
-                janela.setClienteLogado(c);      // <-- ADICIONADO: registra quem logou
-                janela.mostrarTela("CLIENTE");   // <-- ADICIONADO: abre o mapa de assentos
+            //Acesso exclusivo ao Painel Administrativo
+            if (email.equalsIgnoreCase("Admin@admin.com") && senha.equals("123")) {
+                janela.iniciarSessaoAdmin();
                 return;
             }
-        }
 
-        //Caixa que abrira apos passar por todas as verificacoes e, mesmo assim, indicar erro
-        JOptionPane.showMessageDialog(this, "E-mail ou senha incorretos.", "Erro de Acesso", JOptionPane.ERROR_MESSAGE);
+            //Autenticação via GerenciadorClientes da equipe
+            Cliente encontrado = janela.getGerenciadorClientes().fazerLogin(email, senha);
+            if (encontrado != null) {
+                janela.iniciarSessaoCliente(encontrado);
+            } else {
+                janela.exibirErro(
+                    "E-mail ou senha inválidos!\n" +
+                    "• VIP: admin@cinema.com / 123\n" +
+                    "• Comum: menor@cinema.com / 123\n" +
+                    "• Admin: Admin@admin.com / 123"
+                );
+            }
+        });
+
+        btnCadastrar.addActionListener(e -> janela.mostrarTelaPrincipal("CADASTRO"));
+
+        cardLogin.add(lblLogo);
+        cardLogin.add(Box.createVerticalStrut(6));
+        cardLogin.add(lblSub);
+        cardLogin.add(Box.createVerticalStrut(26));
+        cardLogin.add(criarLabel("E-mail:"));
+        cardLogin.add(Box.createVerticalStrut(4));
+        cardLogin.add(txtEmail);
+        cardLogin.add(Box.createVerticalStrut(14));
+        cardLogin.add(criarLabel("Senha:"));
+        cardLogin.add(Box.createVerticalStrut(4));
+        cardLogin.add(txtSenha);
+        cardLogin.add(Box.createVerticalStrut(24));
+        cardLogin.add(btnEntrar);
+        cardLogin.add(Box.createVerticalStrut(10));
+        cardLogin.add(btnCadastrar);
+        cardLogin.add(Box.createVerticalStrut(18));
+        cardLogin.add(lblDica);
+
+        add(cardLogin);
     }
 
-    private void limparCampos() {
-        campoEmail.setText("");
-        campoSenha.setText("");
+
+    //Cria o fundo degrade da tela
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g.create();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        GradientPaint gp = new GradientPaint(0, 0, new Color(28, 16, 24), getWidth(), getHeight(), COR_FUNDO);
+        g2.setPaint(gp);
+        g2.fillRect(0, 0, getWidth(), getHeight());
+        g2.dispose();
+    }
+
+    //Cria os titulos dos campos de formulario
+    private JLabel criarLabel(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setForeground(COR_TEXTO_SEC);
+        lbl.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lbl.setAlignmentX(Component.CENTER_ALIGNMENT);
+        return lbl;
     }
 }
