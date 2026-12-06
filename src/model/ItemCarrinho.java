@@ -1,6 +1,8 @@
 package model;
 
-public class ItemCarrinho {
+import java.io.Serializable;
+
+public class ItemCarrinho implements Serializable{
  
     private ItemVenda item;
     private int quantidade;
