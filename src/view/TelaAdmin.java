@@ -80,15 +80,11 @@ public class TelaAdmin extends JPanel {
         txtHorario.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         txtHorario.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JTextField txtPrecoBase = criarCampoTexto("30.00");
-        txtPrecoBase.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
-        txtPrecoBase.setAlignmentX(Component.LEFT_ALIGNMENT);
-
         JComboBox<String> cmbAudio = new JComboBox<>(new String[]{"Dublado", "Legendado"});
         cmbAudio.setMaximumSize(new Dimension(Integer.MAX_VALUE, 34));
         cmbAudio.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JCheckBox chk3D = new JCheckBox("Projeção em 3D (+R$ 8,00)");
+        JCheckBox chk3D = new JCheckBox("Projeção em 3D (+20%)");
         chk3D.setOpaque(false);
         chk3D.setForeground(COR_IMAX_ROXO);
         chk3D.setFont(new Font("SansSerif", Font.BOLD, 12));
@@ -107,7 +103,6 @@ public class TelaAdmin extends JPanel {
                 int duracao = Integer.parseInt(txtDuracao.getText().trim());
                 int classif = (Integer) cmbClassif.getSelectedItem();
                 String horario = txtHorario.getText().trim();
-                double precoBase = Double.parseDouble(txtPrecoBase.getText().trim().replace(",", "."));
                 String audio = (String) cmbAudio.getSelectedItem();
                 int idxSala = cmbSalasAdmin.getSelectedIndex();
 
@@ -116,10 +111,10 @@ public class TelaAdmin extends JPanel {
                 }
 
                 Sala salaEscolhida = janela.getSalas().get(idxSala);
-                Filme novoFilme = new Filme(tituloFilme, duracao, genero, classif, "");
+                Filme novoFilme = new Filme(tituloFilme, genero, duracao, classif);
                 janela.getFilmes().add(novoFilme);
 
-                Sessao novaSessao = new Sessao(novoFilme, salaEscolhida, horario, precoBase, chk3D.isSelected(), audio);
+                Sessao novaSessao = new Sessao(novoFilme, salaEscolhida, horario, chk3D.isSelected(), audio);
                 janela.getSessoes().add(novaSessao);
 
                 janela.salvarTudo();
@@ -142,8 +137,8 @@ public class TelaAdmin extends JPanel {
         form.add(Box.createVerticalStrut(6));
         form.add(criarLabel("Sala:")); form.add(cmbSalasAdmin);
         form.add(Box.createVerticalStrut(6));
-        form.add(criarLabel("Horário e Preço Base (R$):"));
-        form.add(txtHorario); form.add(Box.createVerticalStrut(4)); form.add(txtPrecoBase);
+        form.add(criarLabel("Horário (Base: R$ 30,00):"));
+        form.add(txtHorario);
         form.add(Box.createVerticalStrut(6));
         form.add(criarLabel("Áudio:")); form.add(cmbAudio);
         form.add(Box.createVerticalStrut(8));

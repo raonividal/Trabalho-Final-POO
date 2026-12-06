@@ -9,6 +9,7 @@ import java.util.List;
 import exception.ClassificacaoIndicativaException;
 import exception.NotaInvalidaException;
 import exception.ReviewDuplicadaException;
+import exception.AssentoOcupadoException;
 import model.*;
 import view.ComponentesCinema.BadgePill;
 import view.ComponentesCinema.BotaoArredondado;
@@ -109,7 +110,7 @@ public class TelaCliente extends JPanel {
 
         for (Sessao s : janela.getSessoes()) {
             String tipoSala = s.getSala().getTipoSala();
-            String idioma = s.getIdiomaAudio();
+            String idioma = s.getAudio();
 
             boolean passaFiltro = true;
             if ("3D".equals(filtroSessaoAtual) && !s.is3D()) passaFiltro = false;
@@ -163,7 +164,7 @@ public class TelaCliente extends JPanel {
         linhaTitulo.add(lblTitulo, BorderLayout.CENTER);
         linhaTitulo.add(lblNota, BorderLayout.EAST);
 
-        JLabel lblSub = new JLabel(f.getGenero() + "  •  " + f.getDuracaoMinutos() + " min");
+        JLabel lblSub = new JLabel(f.getGenero() + "  •  " + f.getDuracao() + " min");
         lblSub.setFont(new Font("SansSerif", Font.PLAIN, 12));
         lblSub.setForeground(COR_TEXTO_SEC);
         lblSub.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -178,7 +179,7 @@ public class TelaCliente extends JPanel {
         linhaBadges.add(new BadgePill(textoIdade, corClassificacao(idadeMin)));
         linhaBadges.add(new BadgePill("Sala " + sala.getNumero() + " • " + sala.getTipoSala(), corBadgeSala(sala.getTipoSala())));
         linhaBadges.add(new BadgePill(s.is3D() ? "3D" : "2D", s.is3D() ? COR_IMAX_ROXO : new Color(75, 80, 98)));
-        linhaBadges.add(new BadgePill(s.getIdiomaAudio(), new Color(55, 65, 85)));
+        linhaBadges.add(new BadgePill(s.getAudio(), new Color(55, 65, 85)));
 
         //Previsão do valor do ingresso inteiro nessa sala/formato
         Ingresso simulacao = new Ingresso(s, 0, 0, false);
@@ -188,8 +189,8 @@ public class TelaCliente extends JPanel {
         lblHorarioPreco.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         //Barra de lotação da sala
-        int livres = contarAssentosLivres(sala);
-        int total = contarAssentosTotais(sala);
+        int livres = sala.contarLivres();
+        int total = sala.contarTotal();
         JProgressBar barraAssentos = new JProgressBar(0, total);
         barraAssentos.setValue(livres);
         barraAssentos.setStringPainted(true);
@@ -235,24 +236,6 @@ public class TelaCliente extends JPanel {
         card.add(centro, BorderLayout.CENTER);
         card.add(btnEscolher, BorderLayout.SOUTH);
         return card;
-    }
-
-    private int contarAssentosLivres(Sala sala) {
-        boolean[][] matriz = sala.getAssentosOcupados();
-        int livres = 0;
-        for (int f = 0; f < matriz.length; f++) {
-            for (int c = 0; c < matriz[f].length; c++) {
-                if (!matriz[f][c]) livres++;
-            }
-        }
-        return livres;
-    }
-
-    private int contarAssentosTotais(Sala sala) {
-        boolean[][] matriz = sala.getAssentosOcupados();
-        int total = 0;
-        for (boolean[] linha : matriz) total += linha.length;
-        return total;
     }
 
     /**
@@ -393,7 +376,7 @@ public class TelaCliente extends JPanel {
         lblSubAssentos.setText("Sala " + sala.getNumero() + " (" + sala.getTipoSala() + ")  •  " +
             (sessao.is3D() ? "3D" : "2D") + "  •  Horário: " + sessao.getHorario());
 
-        if (sessao.getIdiomaAudio() != null && sessao.getIdiomaAudio().toLowerCase().contains("legendado")) {
+        if (sessao.getAudio() != null && sessao.getAudio().toLowerCase().contains("legendado")) {
             cmbIdioma.setSelectedItem("Legendado");
         } else {
             cmbIdioma.setSelectedItem("Dublado");
@@ -422,7 +405,7 @@ public class TelaCliente extends JPanel {
                     linhaPanel.add(Box.createHorizontalStrut(24));
                 }
 
-                String codigo = letraFileira + String.valueOf(c + 1);
+                String codigo = Sala.formatarAssento(f, c);
                 boolean jaOcupado = ocupados[f][c];
                 BotaoPoltrona btnPoltrona = new BotaoPoltrona(codigo, jaOcupado);
 
@@ -479,7 +462,7 @@ public class TelaCliente extends JPanel {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < poltronasSelecionadas.size(); i++) {
             int[] p = poltronasSelecionadas.get(i);
-            sb.append((char) ('A' + p[0])).append(p[1] + 1);
+            sb.append(Sala.formatarAssento(p[0], p[1]));
             if (i < poltronasSelecionadas.size() - 1) sb.append(", ");
         }
         lblResumoAssentos.setText(String.format("%d assento(s) [%s]  •  Subtotal: R$ %.2f (meia-entrada ajustável no carrinho)",
@@ -496,7 +479,7 @@ public class TelaCliente extends JPanel {
         }
 
         String idiomaEscolhido = (String) cmbIdioma.getSelectedItem();
-        sessaoSelecionada.setIdiomaAudio(idiomaEscolhido);
+        sessaoSelecionada.setAudio(idiomaEscolhido);
 
         for (int[] pos : poltronasSelecionadas) {
             Ingresso ingresso = new Ingresso(sessaoSelecionada, pos[0], pos[1], false);
@@ -613,7 +596,7 @@ public class TelaCliente extends JPanel {
         } else {
             for (int i = 0; i < itens.size(); i++) {
                 ItemCarrinho ic = itens.get(i);
-                listaCarrinhoContainer.add(criarLinhaItemCarrinho(ic));
+                listaCarrinhoContainer.add(criarLinhaItemCarrinho(ic, i));
                 listaCarrinhoContainer.add(Box.createVerticalStrut(10));
             }
         }
@@ -639,7 +622,7 @@ public class TelaCliente extends JPanel {
     }
 
     //Mostra o que esta sendo comprado e quanto custa
-    private JPanel criarLinhaItemCarrinho(ItemCarrinho ic) {
+    private JPanel criarLinhaItemCarrinho(ItemCarrinho ic, int index) {
         CardArredondadoPanel linha = new CardArredondadoPanel(14, COR_CARD, COR_BORDA, false);
         linha.setLayout(new BorderLayout(12, 0));
         linha.setBorder(new EmptyBorder(12, 16, 12, 16));
@@ -650,7 +633,7 @@ public class TelaCliente extends JPanel {
         info.setLayout(new BoxLayout(info, BoxLayout.Y_AXIS));
         info.setOpaque(false);
 
-        JLabel lblNome = new JLabel(item.toString());
+        JLabel lblNome = new JLabel(item.getNome());
         lblNome.setFont(new Font("SansSerif", Font.BOLD, 14));
         lblNome.setForeground(COR_TEXTO);
 
@@ -673,8 +656,9 @@ public class TelaCliente extends JPanel {
             chkMeia.setForeground(COR_VIP_OURO);
             chkMeia.setFont(new Font("SansSerif", Font.BOLD, 12));
             chkMeia.addActionListener(e -> {
-                ing.setMeiaEntrada(chkMeia.isSelected());
-                atualizarTelaCarrinho();
+            Ingresso atualizado = new Ingresso(ing.getSessao(), ing.getLinha(), ing.getColuna(), chkMeia.isSelected());
+            janela.getCarrinhoService().getCarrinhoAtual().set(index, new ItemCarrinho(atualizado, ic.getQuantidade()));
+            atualizarTelaCarrinho();
             });
             acoes.add(chkMeia);
         }
@@ -712,8 +696,8 @@ public class TelaCliente extends JPanel {
         for (ItemCarrinho ic : itens) {
             if (ic.getItem() instanceof Ingresso) {
                 Ingresso ing = (Ingresso) ic.getItem();
-                if (ing.getSessao().getSala().isAssentoOcupado(ing.getFileira(), ing.getColuna())) {
-                    janela.exibirErro("O assento " + ing.getCodigoPoltrona() + " já foi ocupado! Remova-o do carrinho.");
+                if (ing.getSessao().getSala().isAssentoOcupado(ing.getLinha(), ing.getColuna())) {
+                    janela.exibirErro("O assento " + ing.getCodigoAssento() + " já foi ocupado! Remova-o do carrinho.");
                     return;
                 }
             }
@@ -725,19 +709,33 @@ public class TelaCliente extends JPanel {
             if (chave == null || chave.trim().isEmpty()) return;
             pagamento = new PagamentoPix(chave.trim());
         } else {
-            String numero = JOptionPane.showInputDialog(janela, "Número do Cartão (16 dígitos):", "4532 8910 2234 9981");
+            String numero = JOptionPane.showInputDialog(janela, "Número do Cartão (16 dígitos):", "4532891022349981");
             if (numero == null || numero.trim().isEmpty()) return;
             String titular = JOptionPane.showInputDialog(janela, "Nome do Titular:", cliente.getNome().toUpperCase());
             if (titular == null || titular.trim().isEmpty()) return;
-            pagamento = new PagamentoCartao(numero.trim(), titular.trim());
+            String parcelasStr = JOptionPane.showInputDialog(janela, "Número de Parcelas (1 a 12):", "1");
+            if (parcelasStr == null || parcelasStr.trim().isEmpty()) return;
+            int parcelas;
+            try {
+                parcelas = Integer.parseInt(parcelasStr.trim());
+            } catch (NumberFormatException ex) {
+                janela.exibirErro("Número de parcelas inválido.");
+                return;
+            }
+            pagamento = new PagamentoCartao(numero.trim().replace(" ", ""), titular.trim(), parcelas);
         }
 
         // Reserva definitivamente cada poltrona na Sala
-        for (ItemCarrinho ic : itens) {
-            if (ic.getItem() instanceof Ingresso) {
-                Ingresso ing = (Ingresso) ic.getItem();
-                ing.getSessao().getSala().reservarAssento(ing.getFileira(), ing.getColuna());
+        try {
+            for (ItemCarrinho ic : itens) {
+                if (ic.getItem() instanceof Ingresso) {
+                    Ingresso ing = (Ingresso) ic.getItem();
+                    ing.getSessao().getSala().reservarAssento(ing.getLinha(), ing.getColuna());
+                }
             }
+        } catch (AssentoOcupadoException ex) {
+            janela.exibirErro(ex.getMessage());
+            return;
         }
 
         Pedido pedidoConcluido = janela.getCarrinhoService().finalizarCompra(cliente, pagamento);
@@ -756,6 +754,16 @@ public class TelaCliente extends JPanel {
             atualizarTelaCarrinho();
             atualizarTelaHistorico();
             janela.navegarSubTela("HISTORICO");
+        } 
+        else {
+            // Libera os assentos caso o pagamento tenha sido recusado
+            for (ItemCarrinho ic : itens) {
+                if (ic.getItem() instanceof Ingresso) {
+                    Ingresso ing = (Ingresso) ic.getItem();
+                    ing.getSessao().getSala().liberarAssento(ing.getLinha(), ing.getColuna());
+                }
+            }
+            janela.exibirErro("Pagamento recusado! Verifique os dados do cartão (mínimo 16 dígitos).");
         }
     }
 
@@ -825,17 +833,17 @@ public class TelaCliente extends JPanel {
                 janela.exibirErro("Apenas Clientes Assinantes (VIP) podem publicar reviews de filmes!");
                 return;
             }
-            String filmeTitulo = (String) cmbFilmes.getSelectedItem();
+            Filme filmeSelecionado = (Filme) cmbFilmes.getSelectedItem();
             Integer nota = (Integer) cmbNota.getSelectedItem();
             String comentario = txtComentario.getText().trim();
 
-            if (filmeTitulo == null || comentario.isEmpty()) {
+            if (filmeSelecionado == null || comentario.isEmpty()) {
                 janela.exibirErro("Selecione um filme e escreva seu comentário.");
                 return;
             }
 
             try {
-                janela.getGerenciadorReview().adicionarReview(cli, filmeTitulo, nota, comentario);
+                janela.getGerenciadorReview().avaliarFilme(cli, filmeSelecionado, nota, comentario);
                 janela.salvarTudo();
                 txtComentario.setText("");
                 atualizarTelaReviews();
@@ -879,10 +887,10 @@ public class TelaCliente extends JPanel {
         // Atualiza combo de filmes no formulário lateral
         CardArredondadoPanel formCard = (CardArredondadoPanel) painelReviews.getClientProperty("formCard");
         if (formCard != null) {
-            JComboBox<String> cmbFilmes = (JComboBox<String>) formCard.getClientProperty("cmbFilmes");
+            JComboBox<Filme> cmbFilmes = (JComboBox<Filme>) formCard.getClientProperty("cmbFilmes");
             cmbFilmes.removeAllItems();
             for (Filme f : janela.getFilmes()) {
-                cmbFilmes.addItem(f.getTitulo());
+                cmbFilmes.addItem(f);
             }
         }
 
@@ -902,19 +910,20 @@ public class TelaCliente extends JPanel {
 
                 JPanel topR = new JPanel(new BorderLayout());
                 topR.setOpaque(false);
-                JLabel lblFilme = new JLabel("🎬 " + r.getTituloFilme());
+                JLabel lblFilme = new JLabel("🎬 " + r.getNomeFilme());
                 lblFilme.setFont(new Font("SansSerif", Font.BOLD, 15));
                 lblFilme.setForeground(COR_TEXTO);
 
-                String estrelas = "★".repeat(Math.max(1, r.getNota())) + "☆".repeat(Math.max(0, 5 - r.getNota()));
-                JLabel lblEstrelas = new JLabel(estrelas + " (" + r.getNota() + "/5)");
+                int notaInt = (int) r.getNota();
+                String estrelas = "★".repeat(Math.max(1, notaInt)) + "☆".repeat(Math.max(0, 5 - notaInt));
+                JLabel lblEstrelas = new JLabel(estrelas + " (" + notaInt + "/5)");
                 lblEstrelas.setFont(new Font("SansSerif", Font.BOLD, 14));
                 lblEstrelas.setForeground(COR_VIP_OURO);
 
                 topR.add(lblFilme, BorderLayout.WEST);
                 topR.add(lblEstrelas, BorderLayout.EAST);
 
-                JLabel lblAutor = new JLabel("Por: " + r.getAutor().getNome() + " ⭐ VIP");
+                JLabel lblAutor = new JLabel("Por: " + r.getCliente().getNome() + " ⭐ VIP");
                 lblAutor.setFont(new Font("SansSerif", Font.BOLD, 12));
                 lblAutor.setForeground(COR_TEXTO_SEC);
 
@@ -1003,7 +1012,7 @@ public class TelaCliente extends JPanel {
 
                 StringBuilder sbItens = new StringBuilder("<html>");
                 for (ItemCarrinho ic : p.getItens()) {
-                    sbItens.append("• ").append(ic.getItem().toString()).append("<br>");
+                    sbItens.append("• ").append(ic.getItem().getNome()).append("<br>");
                 }
                 sbItens.append("</html>");
 

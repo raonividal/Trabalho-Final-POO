@@ -57,7 +57,6 @@ public class JanelaPrincipal extends JFrame {
     private TelaAdmin telaAdmin;
 
     //Frase que indica ao compilador que o conteudo do arquivo eh conhecido
-    @SuppressWarnings("unchecked")
 
     public JanelaPrincipal() {
         carregarDadosPersistidos();
@@ -147,7 +146,7 @@ public class JanelaPrincipal extends JFrame {
         GerenciadorArquivos.salvar(salas, ARQUIVO_SALAS);
         GerenciadorArquivos.salvar(filmes, ARQUIVO_FILMES);
         GerenciadorArquivos.salvar(sessoes, ARQUIVO_SESSOES);
-        GerenciadorArquivos.salvar(new ArrayList<>(gerenciadorClientes.listarClientes()), ARQUIVO_CLIENTES);
+        GerenciadorArquivos.salvar(new ArrayList<>(gerenciadorClientes.getClientes()), ARQUIVO_CLIENTES);
         GerenciadorArquivos.salvar(catalogoBomboniere, ARQUIVO_BOMBONIERE);
         GerenciadorArquivos.salvar(new ArrayList<>(gerenciadorReview.getListaReviews()), ARQUIVO_REVIEWS);
         GerenciadorArquivos.salvar(historicoPedidos, ARQUIVO_PEDIDOS);
@@ -270,7 +269,7 @@ public class JanelaPrincipal extends JFrame {
         btnSair.addActionListener(e -> {
             clienteLogado = null;
             isAdmin = false;
-            carrinhoService.limparCarrinho();
+            carrinhoService.getCarrinhoAtual().clear();
             mostrarTelaPrincipal("LOGIN");
         });
 
@@ -335,7 +334,7 @@ public class JanelaPrincipal extends JFrame {
     public void iniciarSessaoCliente(Cliente cliente) {
         this.isAdmin = false;
         this.clienteLogado = cliente;
-        this.carrinhoService.limparCarrinho();
+        this.carrinhoService.getCarrinhoAtual().clear();
         atualizarCabecalhoUsuario();
         telaCliente.atualizarGridCatalogo();
         navegarSubTela("CATALOGO");
@@ -345,7 +344,7 @@ public class JanelaPrincipal extends JFrame {
     public void iniciarSessaoAdmin() {
         this.isAdmin = true;
         this.clienteLogado = null;
-        this.carrinhoService.limparCarrinho();
+        this.carrinhoService.getCarrinhoAtual().clear();
         atualizarCabecalhoUsuario();
         telaAdmin.atualizarPaineisAdmin();
         navegarSubTela("ADMIN");

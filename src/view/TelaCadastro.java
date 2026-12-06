@@ -17,7 +17,7 @@ import static view.ComponentesCinema.*;
 
 public class TelaCadastro extends JPanel {
 
-    private JanelaPrincipal janela;
+    JanelaPrincipal janela;
     
     public TelaCadastro(JanelaPrincipal janela) {
 

@@ -6,14 +6,14 @@ import java.awt.*;
 
 import model.Cliente;
 import view.ComponentesCinema.BotaoArredondado;
-import view.ComponentesCinema.CardArrendondadoPanel;
+import view.ComponentesCinema.CardArredondadoPanel;
 
 import static view.ComponentesCinema.*;
 
 public class TelaLogin extends JPanel {
 
     //Guarda a referencia da janela principal
-    private JanelaPrincipal janela;
+    JanelaPrincipal janela;
 
 
     /**
@@ -27,7 +27,7 @@ public class TelaLogin extends JPanel {
         setLayout(new GridBagLayout());
 
         //Instancia e configura o cartao central com os campos da tela de login
-        CardArrendondadoPanel cardLogin = new CardArrendondadoPanel(22, COR_CARD, COR_BORDA, false);
+        CardArredondadoPanel cardLogin = new CardArredondadoPanel(22, COR_CARD, COR_BORDA, false);
         cardLogin.setLayout(new BoxLayout(cardLogin, BoxLayout.Y_AXIS));
         cardLogin.setBorder(new EmptyBorder(36, 48, 36, 48));
 

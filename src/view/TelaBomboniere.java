@@ -3,10 +3,8 @@ package view;
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
-import java.util.ArrayList;
 
 import model.Bomboniere;
-import model.Sessao;
 import model.ItemCarrinho;
 import view.ComponentesCinema.BotaoArredondado;
 import view.ComponentesCinema.CardArredondadoPanel;
