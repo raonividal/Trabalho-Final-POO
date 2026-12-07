@@ -22,11 +22,35 @@ public class Pedido implements Serializable{
         this.dataHora = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
     }
 
-    public Cliente getCliente() { return cliente; }
-    public ArrayList<ItemCarrinho> getItens() { return itens; }
-    public double getValorTotal() { return valorTotal; }
-    public String getDetalhesPagamento() { return detalhesPagamento; }
-    public String getDataHora() { return dataHora; }
+    public Cliente getCliente() { 
+
+        return cliente; 
+
+    }
+
+    public ArrayList<ItemCarrinho> getItens() { 
+
+        return itens;
+
+     }
+
+    public double getValorTotal() { 
+
+        return valorTotal; 
+
+    }
+
+    public String getDetalhesPagamento() { 
+
+        return detalhesPagamento; 
+
+    }
+
+    public String getDataHora() {
+
+        return dataHora;
+         
+    }
 
     @Override
     public String toString() {
